@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StayNex - Property Discovery Platform</title>
+  <!-- Favicon -->
+  <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16x16.png">
+  <link rel="manifest" href="images/site.webmanifest">
+ 
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary-gradient: linear-gradient(90deg, #00f5ff, #00ff87);
+      --secondary-gradient: linear-gradient(90deg, #e75cff, #7a00ff);
+      --accent-color: #00e0ff;
+      --text-primary: #fff;
+      --text-secondary: #cfd8dc;
+      --bg-overlay: rgba(12, 20, 46, 0.7);
+      --card-bg: rgba(255,255,255,0.08);
+      --header-bg: rgba(10, 14, 30, 0.4);
+      --border-color: rgba(255,255,255,0.1);
+      --success-color: #00ff87;
+      --warning-color: #ffaa00;
+      --error-color: #ff5555;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--text-primary);
+      background: url('https://images.unsplash.com/photo-1549923746-c502d488b3ea?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat fixed;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Glassmorphism Overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: var(--bg-overlay);
+      backdrop-filter: blur(6px);
+      z-index: -1;
+    }
+
+    /* Skip to main content for accessibility */
+    .skip-link {
+      position: absolute;
+      top: -40px;
+      left: 6px;
+      background: var(--primary-gradient);
+      color: #0b132b;
+      padding: 8px 12px;
+      border-radius: 4px;
+      text-decoration: none;
+      font-weight: 600;
+      z-index: 1000;
+      transition: top 0.3s ease;
+    }
+
+    .skip-link:focus {
+      top: 6px;
+    }
+
+    /* HEADER */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem clamp(1rem, 3vw, 2rem);
+      backdrop-filter: blur(12px);
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      min-height: 70px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: clamp(0.4rem, 2vw, 0.6rem);
+      text-decoration: none;
+    }
+
+    .logo img {
+      width: clamp(35px, 8vw, 40px);
+      height: clamp(35px, 8vw, 40px);
+      border-radius: 8px;
+      filter: drop-shadow(0 0 8px rgba(0,255,204,0.5));
+    }
+
+    .logo span {
+      font-weight: 700;
+      font-size: clamp(1.2rem, 4vw, 1.5rem);
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: clamp(1rem, 3vw, 2rem);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: clamp(1rem, 2vw, 1.5rem);
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-weight: 600;
+      transition: all 0.3s ease;
+      font-size: clamp(0.9rem, 2vw, 1rem);
+      padding: 0.5rem 0.8rem;
+      border-radius: 6px;
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus {
+      color: #00ffcc;
+      background: rgba(255,255,255,0.05);
+      outline: none;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: clamp(0.8rem, 2vw, 1rem);
+    }
+
+    .btn {
+      border-radius: 25px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: clamp(0.5rem, 2vw, 0.6rem) clamp(1rem, 3vw, 1.5rem);
+      transition: all 0.3s ease;
+      border: none;
+      font-size: clamp(0.875rem, 2vw, 1rem);
+      min-height: 44px;
+      min-width: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn.primary {
+      background: var(--primary-gradient);
+      color: #0b132b;
+    }
+
+    .btn.primary:hover,
+    .btn.primary:focus {
+      box-shadow: 0 0 20px rgba(0,255,204,0.6);
+      transform: scale(1.05);
+      outline: none;
+    }
+
+    .btn.ghost {
+      background: transparent;
+      border: 1px solid var(--accent-color);
+      color: var(--accent-color);
+    }
+
+    .btn.ghost:hover,
+    .btn.ghost:focus {
+      background: rgba(0,224,255,0.15);
+      outline: none;
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 0.5rem;
+      border-radius: 6px;
+      transition: all 0.3s ease;
+      min-width: 44px;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hamburger:hover,
+    .hamburger:focus {
+      background: rgba(255,255,255,0.1);
+      outline: none;
+    }
+
+    .hamburger span {
+      width: 24px;
+      height: 3px;
+      background: var(--text-primary);
+      border-radius: 3px;
+      transition: all 0.3s ease;
+    }
+
+    .hamburger.active span:nth-child(1) {
+      transform: rotate(45deg) translate(6px, 6px);
+    }
+
+    .hamburger.active span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .hamburger.active span:nth-child(3) {
+      transform: rotate(-45deg) translate(6px, -6px);
+    }
+
+    /* Mobile overlay */
+    .mobile-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 99;
+      display: none;
+      backdrop-filter: blur(3px);
+    }
+
+    .mobile-overlay.active {
+      display: block;
+    }
+
+    /* Main Content */
+    main {
+      flex: 1;
+      padding: clamp(2rem, 5vw, 4rem) clamp(1rem, 3vw, 2rem);
+      max-width: min(1200px, 95vw);
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: clamp(2rem, 5vw, 3rem);
+    }
+
+    .page-header h1 {
+      font-size: clamp(1.8rem, 6vw, 3rem);
+      font-weight: 700;
+      background: linear-gradient(90deg, #00f5ff, #e75cff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+      line-height: 1.2;
+    }
+
+    .page-header p {
+      color: var(--text-secondary);
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      max-width: min(90%, 700px);
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* Content Sections */
+    .content-section {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: clamp(1.5rem, 3vw, 2.5rem);
+      margin-bottom: 2rem;
+      box-shadow: 0 0 20px rgba(0,0,0,0.3);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-color);
+    }
+
+    .content-section h2 {
+      color: var(--accent-color);
+      margin-bottom: 1.5rem;
+      font-size: clamp(1.3rem, 3vw, 1.8rem);
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      line-height: 1.3;
+    }
+
+    .content-section p {
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+      line-height: 1.7;
+      font-size: clamp(0.95rem, 2vw, 1.05rem);
+    }
+
+    /* FAQ Section */
+    .faq-container {
+      margin-top: 1.5rem;
+    }
+
+    .faq-item {
+      margin-bottom: 1rem;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .faq-item:hover {
+      border-color: rgba(255,255,255,0.2);
+    }
+
+    .faq-question {
+      background: rgba(255,255,255,0.05);
+      padding: clamp(1rem, 2vw, 1.2rem);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.3s ease;
+      min-height: 60px;
+    }
+
+    .faq-question:hover,
+    .faq-question:focus {
+      background: rgba(255,255,255,0.08);
+      outline: none;
+    }
+
+    .faq-question h3 {
+      color: var(--text-primary);
+      font-size: clamp(1rem, 2vw, 1.1rem);
+      margin: 0;
+      flex: 1;
+      text-align: left;
+    }
+
+    .faq-question i {
+      color: var(--accent-color);
+      transition: transform 0.3s ease;
+      font-size: 1.1rem;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .faq-answer {
+      padding: 0 clamp(1rem, 2vw, 1.2rem);
+      max-height: 0;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .faq-answer p {
+      padding: clamp(1rem, 2vw, 1.2rem) 0;
+      margin: 0;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .faq-item.active .faq-answer {
+      max-height: 500px;
+    }
+
+    .faq-item.active .faq-question i {
+      transform: rotate(180deg);
+    }
+
+    /* Contact Options */
+    .contact-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: clamp(1rem, 2vw, 1.5rem);
+      margin-top: 1.5rem;
+    }
+
+    .contact-card {
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      padding: clamp(1.2rem, 3vw, 1.5rem);
+      text-align: center;
+      transition: all 0.3s ease;
+      border: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .contact-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0,255,204,0.2);
+      border-color: var(--accent-color);
+    }
+
+    .contact-icon {
+      font-size: clamp(2rem, 5vw, 2.5rem);
+      color: var(--accent-color);
+      margin-bottom: 1rem;
+    }
+
+    .contact-card h3 {
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+      font-size: clamp(1.1rem, 2.5vw, 1.3rem);
+    }
+
+    .contact-card p {
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+      flex: 1;
+      font-size: clamp(0.9rem, 2vw, 1rem);
+    }
+
+    .contact-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary-gradient);
+      color: #0b132b;
+      padding: clamp(0.6rem, 2vw, 0.8rem) clamp(1rem, 3vw, 1.5rem);
+      border-radius: 20px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      min-height: 44px;
+      gap: 0.5rem;
+      font-size: clamp(0.9rem, 2vw, 1rem);
+    }
+
+    .contact-link:hover,
+    .contact-link:focus {
+      box-shadow: 0 0 15px rgba(0,255,204,0.6);
+      transform: scale(1.05);
+      outline: none;
+    }
+
+    /* Resource Links */
+    .resource-links {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+      gap: clamp(0.8rem, 2vw, 1rem);
+      margin-top: 1.5rem;
+    }
+
+    .resource-link {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: clamp(0.8rem, 2vw, 1rem);
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--text-secondary);
+      transition: all 0.3s ease;
+      min-height: 60px;
+    }
+
+    .resource-link:hover,
+    .resource-link:focus {
+      background: rgba(255,255,255,0.08);
+      color: var(--accent-color);
+      transform: translateX(5px);
+      outline: none;
+    }
+
+    .resource-link i {
+      font-size: 1.2rem;
+      width: 24px;
+      text-align: center;
+    }
+
+    /* FOOTER */
+    footer {
+      width: 100%;
+      background: rgba(15, 20, 40, 0.9);
+      border-top: 1px solid var(--border-color);
+      padding: clamp(1rem, 3vw, 1.5rem) clamp(1rem, 3vw, 2rem);
+      text-align: center;
+      margin-top: auto;
+    }
+
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: clamp(1rem, 3vw, 2rem);
+      margin-bottom: 1rem;
+    }
+
+    .footer-links a {
+      color: var(--accent-color);
+      font-weight: 600;
+      transition: color 0.3s ease;
+      font-size: clamp(0.85rem, 2vw, 1rem);
+      text-decoration: none;
+      padding: 0.3rem 0.6rem;
+      border-radius: 4px;
+    }
+
+    .footer-links a:hover,
+    .footer-links a:focus {
+      color: #00ff87;
+      text-shadow: 0 0 8px rgba(0,255,204,0.5);
+      background: rgba(255,255,255,0.05);
+      outline: none;
+    }
+
+    footer p {
+      color: var(--text-secondary);
+      font-size: clamp(0.8rem, 2vw, 0.9rem);
+      margin-bottom: 1rem;
+      line-height: 1.5;
+    }
+
+    .socials {
+      margin-top: 1rem;
+      display: flex;
+      justify-content: center;
+      gap: clamp(1rem, 2vw, 1.5rem);
+      flex-wrap: wrap;
+    }
+
+    .social {
+      color: var(--text-secondary);
+      font-size: clamp(1.1rem, 2.5vw, 1.3rem);
+      transition: all 0.3s ease;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      text-decoration: none;
+    }
+
+    .social:hover,
+    .social:focus {
+      color: var(--accent-color);
+      background: rgba(255,255,255,0.1);
+      transform: translateY(-2px);
+      outline: none;
+    }
+
+    /* CHAT ASSISTANT STYLES */
+    .chat-assistant {
+      position: fixed;
+      bottom: clamp(20px, 4vw, 30px);
+      right: clamp(20px, 4vw, 30px);
+      z-index: 1000;
+    }
+    
+    .chat-toggle {
+      width: clamp(50px, 10vw, 60px);
+      height: clamp(50px, 10vw, 60px);
+      border-radius: 50%;
+      background: var(--primary-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(0, 245, 255, 0.4);
+      transition: all 0.3s ease;
+      animation: pulse 2s infinite;
+      border: none;
+      color: #0b132b;
+      font-size: 1.3rem;
+    }
+    
+    .chat-toggle:hover,
+    .chat-toggle:focus {
+      transform: scale(1.1);
+      box-shadow: 0 6px 25px rgba(0, 245, 255, 0.6);
+      outline: none;
+    }
+    
+    .chat-window {
+      position: absolute;
+      bottom: clamp(70px, 12vw, 80px);
+      right: 0;
+      width: min(350px, calc(100vw - 40px));
+      height: min(500px, 70vh);
+      background: var(--header-bg);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border-color);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.3s ease;
+    }
+    
+    .chat-window.active {
+      display: flex;
+    }
+    
+    .chat-header {
+      padding: clamp(0.8rem, 2vw, 1rem);
+      background: rgba(0, 224, 255, 0.1);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .chat-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .chat-title h3 {
+      font-size: clamp(0.9rem, 2vw, 1rem);
+      color: var(--text-primary);
+    }
+    
+    .chat-title .status {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success-color);
+      animation: blink 2s infinite;
+    }
+    
+    .chat-close {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 1.2rem;
+      transition: color 0.3s ease;
+      min-width: 44px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+    }
+    
+    .chat-close:hover,
+    .chat-close:focus {
+      color: var(--accent-color);
+      background: rgba(255,255,255,0.1);
+      outline: none;
+    }
+    
+    .chat-messages {
+      flex: 1;
+      padding: clamp(0.8rem, 2vw, 1rem);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent-color) transparent;
+    }
+    
+    .chat-messages::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    .chat-messages::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    
+    .chat-messages::-webkit-scrollbar-thumb {
+      background: var(--accent-color);
+      border-radius: 3px;
+    }
+    
+    .message {
+      max-width: 85%;
+      padding: clamp(0.7rem, 2vw, 0.8rem) clamp(0.9rem, 2vw, 1rem);
+      border-radius: 18px;
+      font-size: clamp(0.85rem, 2vw, 0.9rem);
+      line-height: 1.4;
+      position: relative;
+      animation: fadeIn 0.3s ease;
+      word-wrap: break-word;
+    }
+    
+    .message.bot {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.08);
+      border-bottom-left-radius: 5px;
+      color: var(--text-primary);
+    }
+    
+    .message.user {
+      align-self: flex-end;
+      background: var(--primary-gradient);
+      border-bottom-right-radius: 5px;
+      color: #0b132b;
+    }
+    
+    .chat-input {
+      padding: clamp(0.8rem, 2vw, 1rem);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    
+    .chat-input input {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: clamp(0.7rem, 2vw, 0.8rem) clamp(0.9rem, 2vw, 1rem);
+      color: var(--text-primary);
+      font-size: clamp(0.85rem, 2vw, 0.9rem);
+      outline: none;
+      min-height: 44px;
+    }
+    
+    .chat-input input:focus {
+      border-color: var(--accent-color);
+    }
+    
+    .chat-input input::placeholder {
+      color: var(--text-secondary);
+    }
+    
+    .chat-input button {
+      background: var(--primary-gradient);
+      border: none;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: #0b132b;
+      font-size: 1rem;
+    }
+    
+    .chat-input button:hover,
+    .chat-input button:focus {
+      transform: scale(1.05);
+      box-shadow: 0 0 10px rgba(0, 255, 204, 0.6);
+      outline: none;
+    }
+    
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    
+    .quick-action {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      border-radius: 15px;
+      padding: clamp(0.4rem, 2vw, 0.5rem) clamp(0.6rem, 2vw, 0.8rem);
+      font-size: clamp(0.75rem, 2vw, 0.8rem);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: var(--text-secondary);
+      border: none;
+    }
+    
+    .quick-action:hover,
+    .quick-action:focus {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--accent-color);
+      color: var(--text-primary);
+      outline: none;
+    }
+    
+    .typing-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: clamp(0.7rem, 2vw, 0.8rem) clamp(0.9rem, 2vw, 1rem);
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      border-bottom-left-radius: 5px;
+      width: fit-content;
+    }
+    
+    .typing-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-secondary);
+      animation: typing 1.4s infinite ease-in-out;
+    }
+    
+    .typing-dot:nth-child(1) { animation-delay: 0s; }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    
+    /* Animations */
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(0, 245, 255, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(0, 245, 255, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(0, 245, 255, 0); }
+    }
+    
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    @keyframes typing {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-5px); }
+    }
+
+    /* Accessibility & Performance */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Focus styles for better accessibility */
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent-color);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    /* High contrast mode support */
+    @media (prefers-contrast: high) {
+      :root {
+        --text-primary: #ffffff;
+        --text-secondary: #e0e0e0;
+        --border-color: rgba(255,255,255,0.3);
+      }
+    }
+
+    /* Touch device optimizations */
+    @media (hover: none) {
+      .btn:hover,
+      .contact-card:hover,
+      .resource-link:hover,
+      .social:hover {
+        transform: none;
+      }
+      
+      .btn:active,
+      .contact-card:active {
+        transform: scale(0.98);
+      }
+    }
+
+    /* Print styles */
+    @media print {
+      .chat-assistant,
+      .hamburger,
+      .nav-buttons {
+        display: none !important;
+      }
+      
+      body {
+        background: white;
+        color: black;
+      }
+      
+      .content-section {
+        box-shadow: none;
+        border: 1px solid #ccc;
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .contact-options {
+        grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      header {
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+
+      .nav {
+        position: fixed;
+        top: 70px;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        background: var(--header-bg);
+        gap: 1.5rem;
+        padding: 1.5rem;
+        display: none;
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border-color);
+        z-index: 99;
+        max-height: calc(100vh - 70px);
+        overflow-y: auto;
+      }
+
+      .nav.active {
+        display: flex;
+        animation: slideDown 0.35s ease forwards;
+      }
+
+      .nav-links {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.5rem;
+        width: 100%;
+      }
+
+      .nav-links a {
+        padding: 1rem;
+        text-align: center;
+        border-radius: 8px;
+      }
+
+      .nav-buttons {
+        flex-direction: column;
+        width: 100%;
+      }
+
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .hamburger {
+        display: flex;
+      }
+
+      .contact-options {
+        grid-template-columns: 1fr;
+      }
+
+      .resource-links {
+        grid-template-columns: 1fr;
+      }
+      
+      .chat-window {
+        width: calc(100vw - 40px);
+        right: 0;
+      }
+
+      .footer-links {
+        flex-direction: column;
+        gap: 0.8rem;
+      }
+
+      .socials {
+        gap: 1rem;
+      }
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 480px) {
+      html {
+        font-size: 14px;
+      }
+
+      .page-header h1 {
+        font-size: clamp(1.5rem, 8vw, 2rem);
+      }
+
+      .content-section {
+        padding: 1.2rem;
+        border-radius: 12px;
+      }
+
+      .contact-card {
+        padding: 1.2rem;
+      }
+
+      .footer-links {
+        gap: 0.6rem;
+      }
+
+      .socials {
+        gap: 0.8rem;
+      }
+
+      .chat-window {
+        height: min(400px, 60vh);
+      }
+    }
+
+    /* Extra small devices */
+    @media (max-width: 360px) {
+      .logo span {
+        font-size: 1.1rem;
+      }
+
+      .btn {
+        padding: 0.6rem 1rem;
+        font-size: 0.85rem;
+      }
+
+      .content-section {
+        padding: 1rem;
+      }
+
+      .contact-options,
+      .resource-links {
+        gap: 0.8rem;
+      }
+    }
+    
+  </style>
+</head>
+
+<body>
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <img src="images/logo.png" alt="StayNex Logo">
+      <span>StayNex</span>
+    </div>
+
+    <nav class="nav">
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="support.html" class="active">Support</a></li>
+      </ul>
+      <div class="nav-buttons">
+        <button class="btn ghost" id="loginBtn">Login</button>
+        <button class="btn primary" id="signupBtn">Signup</button>
+      </div>
+    </nav>
+
+    <div class="hamburger" aria-label="Toggle menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main>
+    <div class="page-header">
+      <h1>StayNex Support</h1>
+      <p>We're here to help you get the most out of your StayNex experience</p>
+    </div>
+
+    <div class="content-section">
+      <h2><i class="fas fa-life-ring"></i> How Can We Help You?</h2>
+      <p>Whether you're a property publisher looking to list your space or a finder searching for the perfect accommodation, our support team is dedicated to ensuring your experience is seamless and successful.</p>
+      
+      <div class="contact-options">
+        <div class="contact-card">
+          <div class="contact-icon">
+            <i class="fas fa-envelope"></i>
+          </div>
+          <h3>Email Support</h3>
+          <p>Get detailed assistance via email with response within 24 hours</p>
+          <a href="https://mail.google.com/mail/?view=cm&fs=1&to=staynex84@gmail.com" class="contact-link">Send Email</a>
+        </div>
+        
+        <div class="contact-card">
+          <div class="contact-icon">
+            <i class="fas fa-phone-alt"></i>
+          </div>
+          <h3>Phone Support</h3>
+          <p>Please use this service only for lawful purposes. Thank you for your cooperation.</p>
+          <a href="tel:+9779748835404" class="contact-link">Call Now</a>
+        </div>
+        
+        <div class="contact-card">
+          <div class="contact-icon">
+            <i class="fas fa-comments"></i>
+          </div>
+          <h3>Live Chat</h3>
+          <p>Instant messaging support for quick questions and issues</p>
+          <a href="#" class="contact-link" id="liveChatBtn">Start Chat</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-section">
+      <h2><i class="fas fa-question-circle"></i> Frequently Asked Questions</h2>
+      <p>Find quick answers to common questions about using StayNex</p>
+      
+      <div class="faq-container">
+        <div class="faq-item">
+          <div class="faq-question">
+            <h3>How do I create a listing as a publisher?</h3>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="faq-answer">
+            <p>To create a listing, sign up as a Publisher or Both, then navigate to your dashboard. Click on "Publish New" and fill out the property details including title, category, price, location, contact information, and upload photos. Once submitted, your listing will be active and visible to finders.</p>
+          </div>
+        </div>
+        
+        <div class="faq-item">
+          <div class="faq-question">
+            <h3>How can I search for properties as a finder?</h3>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="faq-answer">
+            <p>After signing up as a Finder, you can browse all available listings on the finder page. Use the search filters to narrow down by location, category, price range, or keywords. You can contact property owners directly through the contact information provided on each listing.</p>
+          </div>
+        </div>
+        
+        <div class="faq-item">
+          <div class="faq-question">
+            <h3>What should I do if I encounter a problem with a listing?</h3>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="faq-answer">
+            <p>If you encounter any issues with a listing (inaccurate information, fake listings, etc.), please report it immediately using the "Report" button on the listing page or contact our support team directly. We take all reports seriously and will investigate promptly.</p>
+          </div>
+        </div>
+        
+        <div class="faq-item">
+          <div class="faq-question">
+            <h3>How do I edit or delete my published listing?</h3>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="faq-answer">
+            <p>Log into your publisher dashboard and navigate to "My Listings". Here you'll see all your active listings. Click the "Edit" button to modify any details or "Delete" to remove the listing entirely. Changes are reflected immediately on the platform.</p>
+          </div>
+        </div>
+        
+        <div class="faq-item">
+          <div class="faq-question">
+            <h3>Is there a fee for using StayNex?</h3>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="faq-answer">
+            <p>StayNex is currently free for both publishers and finders. We believe in providing accessible property discovery services without charging listing or search fees. This may change for premium features in the future, but basic functionality will always remain free.</p>
+          </div>
+        </div>
+        
+        <div class="faq-item">
+          <div class="faq-question">
+            <h3>How can I ensure the safety of my transactions?</h3>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="faq-answer">
+            <p>While StayNex facilitates connections between users, we recommend taking standard safety precautions: meet in public places for initial viewings, verify identities, use secure payment methods, and trust your instincts. We're working on implementing verified user badges and secure payment options for future updates.</p>
+          </div>
+        </div>
+        
+        <div class="faq-item">
+          <div class="faq-question">
+            <h3>What types of properties can I list on StayNex?</h3>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="faq-answer">
+            <p>StayNex supports a wide range of property types including homes, hotels, rooms, apartments, villas, offices, land, shops, hostels, co-working spaces, resorts, farmhouses, studios, warehouses, and event spaces. If your property type isn't listed, contact us and we'll consider adding it.</p>
+          </div>
+        </div>
+        
+        <div class="faq-item">
+          <div class="faq-question">
+            <h3>How do I reset my password?</h3>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+          <div class="faq-answer">
+            <p>On the login page, click "Forgot Password" and enter your registered email address. You'll receive instructions to reset your password. If you don't receive the email within a few minutes, check your spam folder or contact our support team for assistance.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-section">
+      <h2><i class="fas fa-book"></i> Helpful Resources</h2>
+      <p>Explore these resources to make the most of your StayNex experience</p>
+      
+      <div class="resource-links">
+        <a href="#" class="resource-link">
+          <i class="fas fa-file-alt"></i>
+          <span>Getting Started Guide</span>
+        </a>
+        <a href="#" class="resource-link">
+          <i class="fas fa-video"></i>
+          <span>Video Tutorials</span>
+        </a>
+        <a href="#" class="resource-link">
+          <i class="fas fa-gavel"></i>
+          <span>Terms of Service</span>
+        </a>
+        <a href="#" class="resource-link">
+          <i class="fas fa-shield-alt"></i>
+          <span>Privacy Policy</span>
+        </a>
+        <a href="#" class="resource-link">
+          <i class="fas fa-bullhorn"></i>
+          <span>Community Guidelines</span>
+        </a>
+        <a href="#" class="resource-link">
+          <i class="fas fa-mobile-alt"></i>
+          <span>Mobile App Guide</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="content-section">
+      <h2><i class="fas fa-headset"></i> Technical Support</h2>
+      <p>Experiencing technical issues with the platform? Here's how we can help:</p>
+      
+      <ul>
+        <li><strong>Browser Compatibility:</strong> StayNex works best on the latest versions of Chrome, Firefox, Safari, and Edge. Please ensure your browser is updated.</li>
+        <li><strong>Mobile Experience:</strong> Our platform is fully responsive and works seamlessly on mobile devices. For the best experience, use our upcoming mobile app (coming soon).</li>
+        <li><strong>Upload Issues:</strong> If you're having trouble uploading images, ensure they're in JPG, PNG, or WebP format and under 5MB in size.</li>
+        <li><strong>Performance Problems:</strong> Clear your browser cache and cookies if you experience slow loading or display issues.</li>
+      </ul>
+      
+      <p style="margin-top: 1.5rem;">If you continue to experience technical difficulties, please contact our support team with details about your device, browser, and the specific issue you're encountering.</p>
+    </div>
+
+    <div class="content-section">
+      <h2><i class="fas fa-comment-dots"></i> Feedback & Suggestions</h2>
+      <p>Your feedback helps us improve StayNex for everyone. We welcome suggestions for new features, reports of bugs, or general comments about your experience.</p>
+      <p>Please share your thoughts with us at <a href="mailto:staynex84@gmail.com" style="color: var(--accent-color);">staynex@gmail.com</a>. We read every message and appreciate your input!</p>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-links">
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="contact.html">Contact</a>
+      <a href="about.html">About Us</a>
+      <a href="support.html">Support</a>
+    </div>
+    <p>© 2025 StayNex — All Rights Reserved</p>
+    <div class="socials">
+      <a href="https://www.facebook.com/profile.php?id=61571883148558" class="social"><i class="fab fa-facebook-f"></i></a>
+      <a href="https://www.instagram.com/stay_nex/" class="social"><i class="fab fa-instagram"></i></a>
+      <a class="social"
+         href="https://mail.google.com/mail/?view=cm&fs=1&to=staynex84@gmail.com"
+         target="_blank"
+         title="Email">
+         <i class="fas fa-envelope"></i>
+      </a>
+    </div>
+  </footer>
+
+  <!-- CHAT ASSISTANT -->
+  <div class="chat-assistant">
+    <div class="chat-toggle" id="chatToggle">
+      <i class="fas fa-robot"></i>
+    </div>
+    
+    <div class="chat-window" id="chatWindow">
+      <div class="chat-header">
+        <div class="chat-title">
+          <div class="status"></div>
+          <h3>StayNex Assistant</h3>
+        </div>
+        <button class="chat-close" id="chatClose">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      
+      <div class="chat-messages" id="chatMessages">
+        <div class="message bot">
+          Hello! I'm your StayNex assistant. How can I help you today?
+        </div>
+        <div class="message bot">
+          <p>Here are some things I can help with:</p>
+          <div class="quick-actions">
+            <div class="quick-action" data-action="listing">Creating a listing</div>
+            <div class="quick-action" data-action="searching">Finding properties</div>
+            <div class="quick-action" data-action="account">Account issues</div>
+            <div class="quick-action" data-action="technical">Technical problems</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="chat-input">
+        <input type="text" id="chatInput" placeholder="Type your message...">
+        <button id="sendMessage">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Toggle mobile menu
+    const hamburger = document.querySelector(".hamburger");
+    const nav = document.querySelector(".nav");
+
+    hamburger.addEventListener("click", () => {
+      nav.classList.toggle("active");
+    });
+
+    // FAQ functionality
+    document.querySelectorAll('.faq-question').forEach(question => {
+      question.addEventListener('click', () => {
+        const item = question.parentElement;
+        item.classList.toggle('active');
+      });
+    });
+
+    // Live Chat simulation
+    document.getElementById('liveChatBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('chatToggle').click();
+      setTimeout(() => {
+        addMessage("I see you're interested in live chat support. How can I assist you today?", 'bot');
+      }, 500);
+    });
+
+    // Login and Signup button functionality
+    document.addEventListener("DOMContentLoaded", () => {
+      const loginBtn = document.getElementById("loginBtn");
+      const signupBtn = document.getElementById("signupBtn");
+
+      if (loginBtn) {
+        loginBtn.addEventListener("click", () => {
+          window.location.href = "loginsignup.html";
+        });
+      }
+
+      if (signupBtn) {
+        signupBtn.addEventListener("click", () => {
+          window.location.href = "loginsignup.html";
+        });
+      }
+    });
+
+    // CHAT ASSISTANT FUNCTIONALITY
+    document.addEventListener('DOMContentLoaded', function() {
+      const chatToggle = document.getElementById('chatToggle');
+      const chatWindow = document.getElementById('chatWindow');
+      const chatClose = document.getElementById('chatClose');
+      const chatMessages = document.getElementById('chatMessages');
+      const chatInput = document.getElementById('chatInput');
+      const sendMessage = document.getElementById('sendMessage');
+      
+      // Toggle chat window
+      chatToggle.addEventListener('click', () => {
+        chatWindow.classList.toggle('active');
+      });
+      
+      // Close chat window
+      chatClose.addEventListener('click', () => {
+        chatWindow.classList.remove('active');
+      });
+      
+      // Send message function
+      function sendUserMessage() {
+        const message = chatInput.value.trim();
+        if (message === '') return;
+        
+        // Add user message
+        addMessage(message, 'user');
+        chatInput.value = '';
+        
+        // Show typing indicator
+        showTypingIndicator();
+        
+        // Process message and generate response
+        setTimeout(() => {
+          removeTypingIndicator();
+          const response = generateResponse(message);
+          addMessage(response, 'bot');
+          
+          // Add quick actions if appropriate
+          if (response.includes('help with') || response.includes('How can I assist')) {
+            addQuickActions();
+          }
+        }, 1000);
+      }
+      
+      // Send message on button click
+      sendMessage.addEventListener('click', sendUserMessage);
+      
+      // Send message on Enter key
+      chatInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          sendUserMessage();
+        }
+      });
+      
+      // Quick action buttons
+      document.addEventListener('click', (e) => {
+        if (e.target.classList.contains('quick-action')) {
+          const action = e.target.getAttribute('data-action');
+          handleQuickAction(action);
+        }
+      });
+      
+      // Add message to chat
+      function addMessage(text, sender) {
+        const messageDiv = document.createElement('div');
+        messageDiv.classList.add('message', sender);
+        messageDiv.textContent = text;
+        chatMessages.appendChild(messageDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+      
+      // Show typing indicator
+      function showTypingIndicator() {
+        const typingDiv = document.createElement('div');
+        typingDiv.classList.add('typing-indicator');
+        typingDiv.id = 'typingIndicator';
+        typingDiv.innerHTML = `
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+        `;
+        chatMessages.appendChild(typingDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+      
+      // Remove typing indicator
+      function removeTypingIndicator() {
+        const typingIndicator = document.getElementById('typingIndicator');
+        if (typingIndicator) {
+          typingIndicator.remove();
+        }
+      }
+      
+      // Add quick actions
+      function addQuickActions() {
+        const quickActionsDiv = document.createElement('div');
+        quickActionsDiv.classList.add('quick-actions');
+        quickActionsDiv.innerHTML = `
+          <div class="quick-action" data-action="listing">Creating a listing</div>
+          <div class="quick-action" data-action="searching">Finding properties</div>
+          <div class="quick-action" data-action="account">Account issues</div>
+          <div class="quick-action" data-action="technical">Technical problems</div>
+        `;
+        chatMessages.appendChild(quickActionsDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+      
+      // Handle quick actions
+      function handleQuickAction(action) {
+        let response = '';
+        
+        switch(action) {
+          case 'listing':
+            response = "To create a listing, sign up as a Publisher, go to your dashboard, and click 'Publish New'. Fill in property details like title, category, price, location, and upload photos. Your listing will be active once submitted.";
+            break;
+          case 'searching':
+            response = "As a Finder, you can browse all listings on the finder page. Use search filters by location, category, price range, or keywords. Contact property owners directly through the information on each listing.";
+            break;
+          case 'account':
+            response = "For account issues like password reset, click 'Forgot Password' on the login page. If you're having trouble accessing your account, contact our support team at staynex84@gmail.com for assistance.";
+            break;
+          case 'technical':
+            response = "For technical issues, try these steps: 1) Clear browser cache and cookies, 2) Update your browser, 3) Check your internet connection. If problems persist, contact our technical support with details about your device and the issue.";
+            break;
+          default:
+            response = "I'm not sure how to help with that. Could you provide more details?";
+        }
+        
+        addMessage(response, 'bot');
+      }
+      
+      // Generate response based on user input
+      function generateResponse(message) {
+        const lowerMessage = message.toLowerCase();
+        
+        if (lowerMessage.includes('hello') || lowerMessage.includes('hi') || lowerMessage.includes('hey')) {
+          return "Hello! How can I assist you with StayNex today?";
+        }
+        
+        if (lowerMessage.includes('listing') || lowerMessage.includes('publish') || lowerMessage.includes('property')) {
+          return "To create a listing, sign up as a Publisher, go to your dashboard, and click 'Publish New'. Fill in property details like title, category, price, location, and upload photos. Your listing will be active once submitted. Is there something specific about listing properties you'd like to know?";
+        }
+        
+        if (lowerMessage.includes('search') || lowerMessage.includes('find') || lowerMessage.includes('property')) {
+          return "As a Finder, you can browse all listings on the finder page. Use search filters by location, category, price range, or keywords. Contact property owners directly through the information on each listing. Would you like tips on effective searching?";
+        }
+        
+        if (lowerMessage.includes('account') || lowerMessage.includes('login') || lowerMessage.includes('password')) {
+          return "For account issues like password reset, click 'Forgot Password' on the login page. If you're having trouble accessing your account, contact our support team at staynex84@gmail.com for assistance.";
+        }
+        
+        if (lowerMessage.includes('technical') || lowerMessage.includes('problem') || lowerMessage.includes('issue') || lowerMessage.includes('bug')) {
+          return "For technical issues, try these steps: 1) Clear browser cache and cookies, 2) Update your browser, 3) Check your internet connection. If problems persist, contact our technical support with details about your device and the issue.";
+        }
+        
+        if (lowerMessage.includes('fee') || lowerMessage.includes('cost') || lowerMessage.includes('price')) {
+          return "StayNex is currently free for both publishers and finders. We believe in providing accessible property discovery services without charging listing or search fees. This may change for premium features in the future, but basic functionality will always remain free.";
+        }
+        
+        if (lowerMessage.includes('contact') || lowerMessage.includes('support') || lowerMessage.includes('help')) {
+          return "You can contact our support team via email at staynex84@gmail.com, phone at +9779800000000, or through the contact form on our website. Our team typically responds within 24 hours.";
+        }
+        
+        if (lowerMessage.includes('thank') || lowerMessage.includes('thanks')) {
+          return "You're welcome! Is there anything else I can help you with?";
+        }
+        
+        return "I'm not sure I understand. Could you rephrase your question? Or you can contact our support team directly at staynex84@gmail.com for more specific assistance.";
+      }
+    });
+  </script>
+</body>
+</html>

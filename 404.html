@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- Essential Meta Tags -->
+  <title>Page Not Found (404) - StayNex | Find Your Perfect Stay</title>
+  <meta name="description" content="The page you're looking for doesn't exist. Discover amazing properties, hotels, and apartments on StayNex - your trusted accommodation platform.">
+  <meta name="robots" content="noindex, follow">
+  
+  <!-- Canonical URL -->
+  <link rel="canonical" href="https://www.nirmalbhusal.com.np/404" />
+  
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.nirmalbhusal.com.np/">
+  <meta property="og:title" content="StayNex - Find Your Perfect Stay">
+  <meta property="og:description" content="Discover amazing properties, hotels, and apartments on StayNex - your trusted accommodation platform.">
+  <meta property="og:image" content="https://www.nirmalbhusal.com.np/images/logo.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:site_name" content="StayNex">
+  
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="https://www.nirmalbhusal.com.np/">
+  <meta property="twitter:title" content="StayNex - Find Your Perfect Stay">
+  <meta property="twitter:description" content="Discover amazing properties, hotels, and apartments on StayNex - your trusted accommodation platform.">
+  <meta property="twitter:image" content="https://www.nirmalbhusal.com.np/images/logo.png">
+  
+  <!-- Additional SEO Meta Tags -->
+  <meta name="keywords" content="accommodation, hotels, apartments, vacation rentals, property booking, travel, staynex">
+  <meta name="author" content="StayNex">
+  <meta name="theme-color" content="#00ffcc">
+  <meta name="msapplication-TileColor" content="#00ffcc">
+  
+  <!-- Favicon -->
+  <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16x16.png">
+  <link rel="manifest" href="images/site.webmanifest">
+  
+  <!-- Schema.org Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "StayNex",
+    "url": "https://www.nirmalbhusal.com.np/",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "https://www.nirmalbhusal.com.np/finder.html?search={search_term_string}",
+      "query-input": "required name=search_term_string"
+    },
+    "description": "Discover amazing properties, hotels, and apartments on StayNex - your trusted accommodation platform.",
+    "publisher": {
+      "@type": "Organization",
+      "name": "StayNex",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.nirmalbhusal.com.np/images/logo.png"
+      }
+    }
+  }
+  </script>
+  
+  <!-- Additional Structured Data for Error Page -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ErrorPage",
+    "name": "404 - Page Not Found",
+    "description": "The page you're looking for doesn't exist. Discover amazing properties on StayNex.",
+    "url": "https://www.nirmalbhusal.com.np/404",
+    "mainEntity": {
+      "@type": "WebPage",
+      "name": "StayNex Homepage",
+      "url": "https://www.nirmalbhusal.com.np/"
+    }
+  }
+  </script>
+  
+  <!-- Google Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #00ffcc;
+      --primary-dark: #00d4a9;
+      --secondary: #00f5ff;
+      --accent: #00ff87;
+      --dark-bg: #050910;
+      --card-bg: rgba(15, 15, 25, 0.9);
+      --text-light: #e0e0e0;
+      --text-muted: #a0a0a0;
+      --border-color: rgba(0,255,204,0.2);
+      --shadow: 0 0 20px rgba(0,255,204,0.1);
+      --shadow-hover: 0 0 25px rgba(0,255,204,0.4);
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: radial-gradient(circle at top left, var(--dark-bg), #0a111f, #000);
+      color: var(--text-light);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      background: rgba(20,25,35,0.85);
+      backdrop-filter: blur(15px);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      filter: drop-shadow(0 0 10px rgba(0,255,204,0.5));
+    }
+
+    .brand span {
+      font-weight: 700;
+      font-size: 1.4rem;
+      background: linear-gradient(90deg, var(--secondary), var(--primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Main Content */
+    .error-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .error-content {
+      max-width: 600px;
+      padding: 3rem 2rem;
+      background: var(--card-bg);
+      border-radius: 20px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .error-animation {
+      font-size: 8rem;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, var(--secondary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+    }
+
+    .error-content h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      color: var(--primary);
+    }
+
+    .error-content p {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+      line-height: 1.6;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+
+    .btn {
+      padding: 0.8rem 2rem;
+      border-radius: 25px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .btn.primary {
+      background: linear-gradient(90deg, var(--secondary), var(--primary));
+      color: #111;
+      box-shadow: var(--shadow);
+    }
+
+    .btn.ghost {
+      background: transparent;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    /* Search Box */
+    .search-box {
+      margin: 2rem 0;
+    }
+
+    .search-box input {
+      width: 100%;
+      max-width: 400px;
+      padding: 1rem 1.5rem;
+      border-radius: 25px;
+      border: 1px solid var(--border-color);
+      background: rgba(255,255,255,0.05);
+      color: var(--text-light);
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 15px rgba(0,255,204,0.3);
+    }
+
+    /* Quick Links */
+    .quick-links {
+      margin-top: 2rem;
+    }
+
+    .quick-links h3 {
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    .link-item {
+      padding: 0.8rem;
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      transition: all 0.3s ease;
+      text-decoration: none;
+      color: var(--text-light);
+    }
+
+    .link-item:hover {
+      background: rgba(0,255,204,0.1);
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    /* Footer */
+    footer {
+      background: rgba(15, 15, 20, 0.8);
+      padding: 2rem;
+      text-align: center;
+      border-top: 1px solid var(--border-color);
+      margin-top: auto;
+    }
+
+    footer p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .socials {
+      margin-top: 1rem;
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+    }
+
+    .social {
+      color: var(--text-muted);
+      font-size: 1.2rem;
+      transition: all 0.3s;
+    }
+
+    .social:hover {
+      color: var(--primary);
+      transform: translateY(-3px);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .error-animation {
+        font-size: 6rem;
+      }
+
+      .error-content h1 {
+        font-size: 2rem;
+      }
+
+      .error-content {
+        padding: 2rem 1rem;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .btn {
+        width: 100%;
+        max-width: 250px;
+        justify-content: center;
+      }
+
+      header {
+        padding: 1rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .error-animation {
+        font-size: 4rem;
+      }
+
+      .error-content h1 {
+        font-size: 1.5rem;
+      }
+
+      .links-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Floating Elements Animation */
+    .floating-elements {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .floating-element {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: var(--primary);
+      border-radius: 50%;
+      animation: floatAround 20s linear infinite;
+      opacity: 0.3;
+    }
+
+    @keyframes floatAround {
+      0% {
+        transform: translate(0, 0) rotate(0deg);
+        opacity: 0.3;
+      }
+      50% {
+        transform: translate(100px, 100px) rotate(180deg);
+        opacity: 0.1;
+      }
+      100% {
+        transform: translate(0, 0) rotate(360deg);
+        opacity: 0.3;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <img src="images/logo.png" alt="StayNex Logo - Find Your Perfect Stay" width="40" height="40">
+      <span>StayNex</span>
+    </div>
+    <nav>
+      <a href="index.html" class="btn ghost">
+        <i class="fas fa-home"></i> Back to Home
+      </a>
+    </nav>
+  </header>
+
+  <!-- Floating Background Elements -->
+  <div class="floating-elements" id="floatingElements"></div>
+
+  <!-- Main Content -->
+  <div class="error-container">
+    <div class="error-content">
+      <div class="error-animation">
+        <i class="fas fa-search"></i>
+      </div>
+      
+      <h1>Page Not Found</h1>
+      <p>Oops! The space you're looking for seems to have vanished into the digital universe. Don't worry, there are plenty of amazing properties waiting for you to discover.</p>
+
+      <!-- Search Box -->
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search for properties, locations, or categories..." aria-label="Search StayNex properties">
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <a href="index.html" class="btn primary">
+          <i class="fas fa-home"></i> Go Home
+        </a>
+        <a href="finder.html" class="btn ghost">
+          <i class="fas fa-search"></i> Browse Properties
+        </a>
+        <a href="publisher-dashboard.html" class="btn ghost">
+          <i class="fas fa-user-tie"></i> Publisher Dashboard
+        </a>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="quick-links">
+        <h3>Popular Destinations</h3>
+        <div class="links-grid">
+          <a href="finder.html?location=kathmandu" class="link-item">Kathmandu</a>
+          <a href="finder.html?location=pokhara" class="link-item">Pokhara</a>
+          <a href="finder.html?category=hotels" class="link-item">Hotels</a>
+          <a href="finder.html?category=apartments" class="link-item">Apartments</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 StayNex. All rights reserved. | Finding your perfect space</p>
+    <div class="socials">
+      <a href="https://www.facebook.com/profile.php?id=61571883148558" class="social" aria-label="Visit our Facebook page">
+        <i class="fab fa-facebook-f"></i>
+      </a>
+      <a href="https://www.instagram.com/stat_nex/" class="social" aria-label="Visit our Instagram page">
+        <i class="fab fa-instagram"></i>
+      </a>
+      <a href="https://mail.google.com/mail/?view=cm&fs=1&to=staynex84@gmail.com" class="social" target="_blank" aria-label="Contact us via email">
+        <i class="fas fa-envelope"></i>
+      </a>
+    </div>
+  </footer>
+
+  <script>
+    // Create floating background elements
+    function createFloatingElements() {
+      const container = document.getElementById('floatingElements');
+      const elementsCount = 20;
+      
+      for (let i = 0; i < elementsCount; i++) {
+        const element = document.createElement('div');
+        element.className = 'floating-element';
+        
+        // Random position
+        const left = Math.random() * 100;
+        const top = Math.random() * 100;
+        const size = Math.random() * 4 + 2;
+        const delay = Math.random() * 20;
+        const duration = Math.random() * 10 + 15;
+        
+        element.style.left = `${left}%`;
+        element.style.top = `${top}%`;
+        element.style.width = `${size}px`;
+        element.style.height = `${size}px`;
+        element.style.animationDelay = `${delay}s`;
+        element.style.animationDuration = `${duration}s`;
+        
+        container.appendChild(element);
+      }
+    }
+
+    // Search functionality
+    document.getElementById('searchInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        const query = this.value.trim();
+        if (query) {
+          window.location.href = `finder.html?search=${encodeURIComponent(query)}`;
+        }
+      }
+    });
+
+    // Add some interactive effects
+    document.addEventListener('mousemove', (e) => {
+      const floatingElements = document.querySelectorAll('.floating-element');
+      floatingElements.forEach(element => {
+        const speed = 0.02;
+        const x = (window.innerWidth - e.pageX * speed) / 100;
+        const y = (window.innerHeight - e.pageY * speed) / 100;
+        element.style.transform += `translate(${x}px, ${y}px)`;
+      });
+    });
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+      createFloatingElements();
+      
+      // Add entrance animation
+      const errorContent = document.querySelector('.error-content');
+      errorContent.style.opacity = '0';
+      errorContent.style.transform = 'translateY(30px)';
+      
+      setTimeout(() => {
+        errorContent.style.transition = 'all 0.8s ease';
+        errorContent.style.opacity = '1';
+        errorContent.style.transform = 'translateY(0)';
+      }, 100);
+    });
+
+    // Error tracking (optional)
+    console.log('404 Error - Page not found:', window.location.href);
+  </script>
+</body>
+</html>

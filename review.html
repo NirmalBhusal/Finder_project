@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StayNex Reviews</title>
+<!-- Favicon -->
+<link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16x16.png">
+<link rel="manifest" href="images/site.webmanifest">
+  
+<!-- Fonts & Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<!-- Supabase Client -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+/* ===== CSS Variables ===== */
+:root {
+  --primary: #00ffcc;
+  --primary-dark: #00d4a9;
+  --secondary: #00f5ff;
+  --accent: #040806;
+  --dark-bg: #050910;
+  --card-bg: rgba(15, 15, 25, 0.9);
+  --text-light: #f4eeee;
+  --text-muted: #a0a0a0;
+  --border-color: rgba(0,255,204,0.2);
+  --shadow: 0 0 20px rgba(0, 8, 7, 0.1);
+  --shadow-hover: 0 0 25px rgba(0,255,204,0.4);
+  --success-color: #00ff87;
+  --error-color: #ff5555;
+  --star-color: #FFD700;
+  --header-height: 70px;
+}
+
+/* ===== General Styles ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Montserrat', sans-serif;
+  background: radial-gradient(circle at top, #0f2027, #203a43, #2c5364);
+  color: var(--text-light);
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ===== Header & Navigation ===== */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem clamp(1rem, 3vw, 2rem);
+  background: rgba(10, 14, 30, 0.4);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-color);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  min-height: var(--header-height);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.logo img {
+  width: clamp(35px, 8vw, 40px);
+  height: clamp(35px, 8vw, 40px);
+  border-radius: 8px;
+  filter: drop-shadow(0 0 8px rgba(0,255,204,0.5));
+}
+
+.logo span {
+  font-weight: 700;
+  font-size: clamp(1.2rem, 4vw, 1.5rem);
+  background: linear-gradient(90deg, var(--secondary), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2rem);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2vw, 1.5rem);
+  list-style: none;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: var(--text-muted);
+  font-weight: 600;
+  transition: all 0.3s ease;
+  font-size: clamp(0.9rem, 2vw, 1rem);
+  padding: 0.5rem 0.8rem;
+  border-radius: 6px;
+}
+
+.nav-links a:hover,
+.nav-links a:focus {
+  color: var(--primary);
+  background: rgba(255,255,255,0.05);
+  outline: none;
+}
+
+.nav-buttons {
+  display: flex;
+  gap: clamp(0.8rem, 2vw, 1rem);
+}
+
+.btn {
+  border-radius: 25px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: clamp(0.5rem, 2vw, 0.6rem) clamp(1rem, 3vw, 1.5rem);
+  transition: all 0.3s ease;
+  border: none;
+  font-size: clamp(0.875rem, 2vw, 1rem);
+  min-height: 44px;
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btn.primary {
+  background: linear-gradient(90deg, var(--secondary), var(--accent));
+  color: #111;
+}
+
+.btn.primary:hover,
+.btn.primary:focus {
+  box-shadow: 0 0 20px rgba(0,255,204,0.6);
+  transform: scale(1.05);
+  outline: none;
+}
+
+.btn.ghost {
+  background: transparent;
+  border: 1px solid var(--primary);
+  color: var(--primary);
+}
+
+.btn.ghost:hover,
+.btn.ghost:focus {
+  background: rgba(0,224,255,0.15);
+  outline: none;
+}
+
+/* ===== Mobile Menu Toggle ===== */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 0.5rem;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+}
+
+.hamburger:hover,
+.hamburger:focus {
+  background: rgba(255,255,255,0.1);
+  outline: none;
+}
+
+.hamburger span {
+  width: 24px;
+  height: 3px;
+  background: var(--text-light);
+  border-radius: 3px;
+  transition: all 0.3s ease;
+}
+
+.hamburger.active span:nth-child(1) {
+  transform: rotate(45deg) translate(6px, 6px);
+}
+
+.hamburger.active span:nth-child(2) {
+  opacity: 0;
+}
+
+.hamburger.active span:nth-child(3) {
+  transform: rotate(-45deg) translate(6px, -6px);
+}
+
+/* Mobile overlay */
+.mobile-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  z-index: 99;
+  display: none;
+  backdrop-filter: blur(3px);
+}
+
+.mobile-overlay.active {
+  display: block;
+}
+
+/* ===== Section Styles ===== */
+section {
+  padding: clamp(2rem, 5vw, 4rem) clamp(1rem, 3vw, 2rem);
+  max-width: min(1200px, 95vw);
+  margin: 0 auto;
+  width: 100%;
+}
+
+.section-title {
+  text-align: center;
+  margin-bottom: clamp(2rem, 5vw, 3rem);
+}
+
+.section-title h2 {
+  font-size: clamp(1.8rem, 6vw, 2.5rem);
+  font-weight: 800;
+  background: linear-gradient(90deg, var(--secondary), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 0.5rem;
+  line-height: 1.2;
+}
+
+.section-title p {
+  color: var(--text-muted);
+  font-size: clamp(1rem, 2.5vw, 1.2rem);
+  max-width: min(90%, 700px);
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* ===== Login Notice ===== */
+#loginNotice {
+  background: rgba(255,255,255,0.05);
+  padding: 1.5rem;
+  border-radius: 12px;
+  text-align: center;
+  font-size: clamp(0.9rem, 2vw, 1rem);
+  margin-bottom: 2rem;
+  border: 1px solid var(--border-color);
+}
+
+#loginNotice a {
+  color: var(--primary);
+  font-weight: 600;
+  transition: color 0.3s;
+}
+
+#loginNotice a:hover {
+  color: var(--secondary);
+}
+
+/* ===== Review Form ===== */
+.add-review-card {
+  background: var(--card-bg);
+  backdrop-filter: blur(15px);
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border-radius: 16px;
+  max-width: 700px;
+  margin: 0 auto 3rem auto;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border-color);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.add-review-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-hover);
+}
+
+.add-review-card h3 {
+  color: var(--primary);
+  margin-bottom: 1.5rem;
+  font-size: clamp(1.3rem, 3vw, 1.6rem);
+  text-align: center;
+}
+
+.add-review-card label {
+  display: block;
+  margin-top: 1.2rem;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: var(--text-light);
+}
+
+.add-review-card textarea, 
+.add-review-card input[type="text"] {
+  width: 100%;
+  padding: clamp(0.8rem, 2vw, 1rem);
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: rgba(255,255,255,0.05);
+  color: var(--text-light);
+  resize: none;
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(0.9rem, 2vw, 1rem);
+  transition: all 0.3s;
+}
+
+.add-review-card textarea:focus, 
+.add-review-card input[type="text"]:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 10px rgba(0,255,204,0.3);
+  background: rgba(255,255,255,0.08);
+}
+
+.add-review-card button {
+  margin-top: 1.5rem;
+  background: linear-gradient(90deg, var(--secondary), var(--accent));
+  border: none;
+  padding: clamp(0.8rem, 2vw, 1rem) clamp(1.5rem, 3vw, 2rem);
+  border-radius: 25px;
+  cursor: pointer;
+  color: #111;
+  font-weight: 700;
+  font-size: clamp(0.9rem, 2vw, 1rem);
+  transition: all 0.3s;
+  width: 100%;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.add-review-card button:hover,
+.add-review-card button:focus {
+  transform: translateY(-3px);
+  box-shadow: 0 0 20px rgba(0,255,204,0.6);
+  outline: none;
+}
+
+.add-review-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ===== Star Rating ===== */
+.star-rating-input {
+  display: flex;
+  gap: 8px;
+  margin-top: 5px;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  cursor: pointer;
+}
+
+.star-rating-input .star {
+  color: #555;
+  transition: all 0.3s;
+  text-shadow: 0 0 5px rgba(0,0,0,0.5);
+}
+
+.star-rating-input .star.active {
+  color: var(--star-color);
+  text-shadow: 0 0 10px rgba(255,215,0,0.5);
+  transform: scale(1.1);
+}
+
+.star-rating-input .star:hover {
+  transform: scale(1.2);
+}
+
+/* ===== Success Message ===== */
+.success-message {
+  display: none;
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background: rgba(0,255,135,0.1);
+  border: 1px solid rgba(0,255,135,0.3);
+  border-radius: 10px;
+  color: var(--success-color);
+  font-weight: 600;
+  text-align: center;
+  font-size: clamp(0.9rem, 2vw, 1rem);
+}
+
+.success-message.show {
+  display: block;
+  animation: fadeInOut 4s forwards;
+}
+
+.error-message {
+  display: none;
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background: rgba(255,85,85,0.1);
+  border: 1px solid rgba(255,85,85,0.3);
+  border-radius: 10px;
+  color: var(--error-color);
+  font-weight: 600;
+  text-align: center;
+  font-size: clamp(0.9rem, 2vw, 1rem);
+}
+
+.error-message.show {
+  display: block;
+  animation: fadeInOut 4s forwards;
+}
+
+@keyframes fadeInOut {
+  0%, 80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ===== Loading Spinner ===== */
+.loading-spinner {
+  display: none;
+  text-align: center;
+  padding: 2rem;
+}
+
+.loading-spinner.active {
+  display: block;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(0,255,204,0.3);
+  border-top: 4px solid var(--primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 1rem;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* ===== Reviews Grid ===== */
+.reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: clamp(1rem, 3vw, 1.5rem);
+}
+
+.review-card {
+  background: var(--card-bg);
+  backdrop-filter: blur(10px);
+  padding: clamp(1.2rem, 3vw, 1.5rem);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border-color);
+  transition: transform 0.3s, box-shadow 0.3s;
+  display: flex;
+  flex-direction: column;
+}
+
+.review-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-hover);
+}
+
+.review-header {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.8rem, 2vw, 1rem);
+  margin-bottom: 1rem;
+}
+
+.review-avatar {
+  width: clamp(40px, 10vw, 50px);
+  height: clamp(40px, 10vw, 50px);
+  background: linear-gradient(135deg, var(--secondary), var(--accent));
+  color: #111;
+  font-weight: bold;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: clamp(1rem, 3vw, 1.2rem);
+  flex-shrink: 0;
+}
+
+.review-user-info {
+  flex: 1;
+}
+
+.review-user-info strong {
+  color: var(--text-light);
+  font-size: clamp(0.95rem, 2vw, 1.1rem);
+  display: block;
+  margin-bottom: 0.2rem;
+}
+
+.review-user-info small {
+  color: var(--text-muted);
+  font-size: clamp(0.8rem, 2vw, 0.85rem);
+}
+
+.review-rating {
+  color: var(--star-color);
+  margin-bottom: 0.8rem;
+  font-size: clamp(1rem, 3vw, 1.2rem);
+  text-shadow: 0 0 5px rgba(255,215,0,0.3);
+}
+
+.review-card p {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--text-muted);
+  font-size: clamp(0.9rem, 2vw, 1rem);
+  flex: 1;
+}
+
+/* ===== Footer ===== */
+footer {
+  width: 100%;
+  background: rgba(15, 20, 40, 0.9);
+  border-top: 1px solid var(--border-color);
+  padding: clamp(1.5rem, 4vw, 2rem) clamp(1rem, 3vw, 2rem);
+  text-align: center;
+  margin-top: 3rem;
+}
+
+.footer-content {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.footer-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: clamp(1rem, 3vw, 2rem);
+  margin-bottom: 1rem;
+}
+
+.footer-links a {
+  color: var(--primary);
+  font-weight: 600;
+  transition: color 0.3s ease;
+  font-size: clamp(0.85rem, 2vw, 1rem);
+  text-decoration: none;
+  padding: 0.3rem 0.6rem;
+  border-radius: 4px;
+}
+
+.footer-links a:hover,
+.footer-links a:focus {
+  color: #00ff87;
+  text-shadow: 0 0 8px rgba(0,255,204,0.5);
+  background: rgba(255,255,255,0.05);
+  outline: none;
+}
+
+footer p {
+  color: var(--text-muted);
+  font-size: clamp(0.8rem, 2vw, 0.9rem);
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
+
+.socials {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: center;
+  gap: clamp(1rem, 2vw, 1.5rem);
+  flex-wrap: wrap;
+}
+
+.social {
+  color: var(--text-muted);
+  font-size: clamp(1.1rem, 2.5vw, 1.3rem);
+  transition: all 0.3s ease;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  text-decoration: none;
+}
+
+.social:hover,
+.social:focus {
+  color: var(--primary);
+  background: rgba(255,255,255,0.1);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+/* ===== Responsive Design ===== */
+@media (max-width: 1024px) {
+  .reviews-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  header {
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .nav {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    background: rgba(10, 14, 30, 0.95);
+    gap: 1.5rem;
+    padding: 1.5rem;
+    display: none;
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-color);
+    z-index: 99;
+    max-height: calc(100vh - var(--header-height));
+    overflow-y: auto;
+    align-items: center;
+    text-align: center;
+  }
+
+  .nav-links {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .nav-links a {
+    padding: 1rem;
+    text-align: center;
+    border-radius: 8px;
+    width: 200px;
+  }
+
+  .nav-buttons {
+    flex-direction: column;
+    width: 100%;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .nav-buttons .btn {
+    width: 200px;
+    justify-content: center;
+  }
+
+  .nav.active {
+    display: flex;
+    animation: slideDown 0.35s ease forwards;
+  }
+
+  .hamburger {
+    display: flex;
+  }
+
+  .add-review-card {
+    padding: 1.2rem;
+    border-radius: 12px;
+  }
+
+  .section-title h2 {
+    font-size: clamp(1.5rem, 5vw, 2rem);
+  }
+
+  .footer-links {
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .socials {
+    gap: 1rem;
+  }
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 480px) {
+  html {
+    font-size: 14px;
+  }
+
+  section {
+    padding: 1.5rem 1rem;
+  }
+
+  .add-review-card {
+    padding: 1rem;
+  }
+
+  .review-card {
+    padding: 1rem;
+  }
+
+  .footer-links {
+    gap: 0.6rem;
+  }
+
+  .socials {
+    gap: 0.8rem;
+  }
+}
+
+/* ===== Accessibility & Performance ===== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Focus styles for better accessibility */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  :root {
+    --text-light: #ffffff;
+    --text-muted: #e0e0e0;
+    --border-color: rgba(255,255,255,0.3);
+  }
+}
+
+/* Touch device optimizations */
+@media (hover: none) {
+  .btn:hover,
+  .review-card:hover,
+  .add-review-card:hover,
+  .social:hover {
+    transform: none;
+  }
+  
+  .btn:active,
+  .review-card:active {
+    transform: scale(0.98);
+  }
+}
+</style>
+</head>
+<body>
+  <!-- Mobile Overlay -->
+  <div class="mobile-overlay" id="mobileOverlay"></div>
+    
+  <header>
+    <div class="logo">
+      <img src="images/logo.png" alt="StayNex Logo">
+      <span>StayNex</span>
+    </div>
+
+    <nav class="nav" id="mainNav">
+      <ul class="nav-links">
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="support.html">Support</a></li>
+      </ul>
+      <div class="nav-buttons">
+        <button class="btn ghost" id="loginBtn">Login</button>
+        <button class="btn primary" id="signupBtn">Signup</button>
+      </div>
+    </nav>
+
+    <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </header>
+
+  <section class="reviews-section">
+    <div class="section-title">
+      <h2>What Our Users Say</h2>
+      <p>Real experiences from our StayNex community members</p>
+    </div>
+
+    <div id="loginNotice">
+      <i class="fas fa-user-circle" style="font-size: 1.5rem; margin-bottom: 0.5rem; display: block;"></i>
+      <p>Please <a href="auth.html">login or signup</a> to share your experience with StayNex.</p>
+    </div>
+
+    <div class="add-review-card" id="reviewFormContainer" style="display:none;">
+      <h3><i class="fas fa-edit"></i> Share Your Experience</h3>
+      <form id="reviewForm">
+        <label for="userRating">Rating *</label>
+        <div class="star-rating-input">
+          <span class="star" data-rating="1">★</span>
+          <span class="star" data-rating="2">★</span>
+          <span class="star" data-rating="3">★</span>
+          <span class="star" data-rating="4">★</span>
+          <span class="star" data-rating="5">★</span>
+        </div>
+        <input type="hidden" id="userRating" value="0">
+        
+        <label for="userReview">Your Review *</label>
+        <textarea id="userReview" placeholder="Tell us about your experience with StayNex..." rows="4" required></textarea>
+        
+        <button type="submit" id="submitReviewBtn">
+          <i class="fas fa-paper-plane"></i> Submit Review
+        </button>
+      </form>
+      <div id="successMessage" class="success-message">
+        <i class="fas fa-check-circle"></i> Thank you for your review!
+      </div>
+      <div id="errorMessage" class="error-message">
+        <i class="fas fa-exclamation-circle"></i> Failed to submit review. Please try again.
+      </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="loading-spinner" id="loadingSpinner">
+      <div class="spinner"></div>
+      <p>Loading reviews...</p>
+    </div>
+
+    <div class="reviews-grid" id="reviewsGrid">
+      <!-- Reviews will be dynamically loaded from Supabase -->
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-content">
+      <div class="footer-links">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="contact.html">Contact</a>
+        <a href="about.html">About Us</a>
+        <a href="support.html">Support</a>
+      </div>
+      <p>© 2025 StayNex — All Rights Reserved</p>
+      <div class="socials">
+        <a href="https://www.facebook.com/profile.php?id=61571883148558" class="social" aria-label="Facebook">
+          <i class="fab fa-facebook-f"></i>
+        </a>
+        <a href="https://www.instagram.com/stat_nex/" class="social" aria-label="Instagram">
+          <i class="fab fa-instagram"></i>
+        </a>
+        <a class="social" href="https://mail.google.com/mail/?view=cm&fs=1&to=staynex84@gmail.com" target="_blank" aria-label="Email">
+          <i class="fas fa-envelope"></i>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ===== Supabase Configuration =====
+    const SUPABASE_URL = 'https://jtubmyxkafuslqrtkxcb.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp0dWJteXhrYWZ1c2xxcnRreGNiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA1MDYwODIsImV4cCI6MjA3NjA4MjA4Mn0.QuwPl7zliU_Kzi6V0OT6uBieWYT0QHDYzBShNWk8uys';
+
+    // Initialize Supabase client
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // ===== Mobile Menu Functionality =====
+    const hamburger = document.getElementById('hamburger');
+    const mainNav = document.getElementById('mainNav');
+    const mobileOverlay = document.getElementById('mobileOverlay');
+
+    function toggleMobileMenu() {
+      hamburger.classList.toggle('active');
+      mainNav.classList.toggle('active');
+      mobileOverlay.classList.toggle('active');
+      document.body.style.overflow = mainNav.classList.contains('active') ? 'hidden' : '';
+    }
+
+    function closeMobileMenu() {
+      hamburger.classList.remove('active');
+      mainNav.classList.remove('active');
+      mobileOverlay.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    hamburger.addEventListener('click', toggleMobileMenu);
+    mobileOverlay.addEventListener('click', closeMobileMenu);
+
+    // Close menu when clicking on navigation links
+    document.querySelectorAll('.nav-links a, .nav-buttons button').forEach(item => {
+      item.addEventListener('click', closeMobileMenu);
+    });
+
+    // ===== Check Login Status =====
+    async function checkLoginStatus() {
+      const { data: { session } } = await supabase.auth.getSession();
+      const reviewFormContainer = document.getElementById("reviewFormContainer");
+      const loginNotice = document.getElementById("loginNotice");
+
+      if (session) {
+        reviewFormContainer.style.display = "block";
+        loginNotice.style.display = "none";
+        return true;
+      } else {
+        reviewFormContainer.style.display = "none";
+        loginNotice.style.display = "block";
+        return false;
+      }
+    }
+
+    // ===== Star Rating Functionality =====
+    const stars = document.querySelectorAll('.star-rating-input .star');
+    const ratingInput = document.getElementById('userRating');
+
+    stars.forEach(star => {
+      star.addEventListener('click', () => {
+        const rating = parseInt(star.dataset.rating);
+        ratingInput.value = rating;
+        stars.forEach(s => {
+          s.classList.toggle('active', parseInt(s.dataset.rating) <= rating);
+        });
+      });
+
+      // Add hover effect
+      star.addEventListener('mouseenter', () => {
+        const hoverRating = parseInt(star.dataset.rating);
+        stars.forEach(s => {
+          s.classList.toggle('hover', parseInt(s.dataset.rating) <= hoverRating);
+        });
+      });
+
+      star.addEventListener('mouseleave', () => {
+        stars.forEach(s => s.classList.remove('hover'));
+      });
+    });
+
+    // ===== Submit Review Functionality =====
+    const reviewForm = document.getElementById('reviewForm');
+    const submitReviewBtn = document.getElementById('submitReviewBtn');
+    
+    reviewForm?.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const isLoggedIn = await checkLoginStatus();
+      if (!isLoggedIn) {
+        showMessage('error', 'Please login first to submit a review.');
+        window.location.href = 'auth.html';
+        return;
+      }
+
+      const rating = parseInt(ratingInput.value);
+      const reviewText = document.getElementById('userReview').value.trim();
+      
+      if (rating === 0) {
+        showMessage('error', 'Please select a rating before submitting.');
+        return;
+      }
+
+      if (reviewText.length < 10) {
+        showMessage('error', 'Please write a more detailed review (at least 10 characters).');
+        return;
+      }
+
+      // Disable submit button and show loading state
+      submitReviewBtn.disabled = true;
+      submitReviewBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+
+      try {
+        // Get current user session
+        const { data: { session } } = await supabase.auth.getSession();
+        
+        if (!session) {
+          throw new Error('User not authenticated');
+        }
+
+        // Get user info
+        const user = session.user;
+        const userName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'Anonymous User';
+        const userInitial = userName.charAt(0).toUpperCase();
+
+        // Insert review into Supabase
+        const { data, error } = await supabase
+          .from('reviews')
+          .insert([
+            {
+              user_id: user.id,
+              user_name: userName,
+              user_initial: userInitial,
+              rating: rating,
+              review_text: reviewText,
+              created_at: new Date().toISOString()
+            }
+          ])
+          .select();
+
+        if (error) throw error;
+
+        // Show success message
+        showMessage('success', 'Thank you for your review!');
+        
+        // Reset form
+        reviewForm.reset();
+        ratingInput.value = 0;
+        stars.forEach(s => s.classList.remove('active'));
+        
+        // Refresh reviews display
+        await displayReviews();
+
+      } catch (error) {
+        console.error('Error submitting review:', error);
+        showMessage('error', 'Failed to submit review. Please try again.');
+      } finally {
+        // Re-enable submit button
+        submitReviewBtn.disabled = false;
+        submitReviewBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Review';
+      }
+    });
+
+    // ===== Display Reviews Function =====
+    async function displayReviews() {
+      const grid = document.getElementById('reviewsGrid');
+      const loadingSpinner = document.getElementById('loadingSpinner');
+      
+      // Show loading spinner
+      loadingSpinner.classList.add('active');
+      grid.innerHTML = '';
+
+      try {
+        // Fetch reviews from Supabase (ordered by newest first)
+        const { data: reviews, error } = await supabase
+          .from('reviews')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+
+        // Hide loading spinner
+        loadingSpinner.classList.remove('active');
+
+        // If no reviews, show empty state
+        if (!reviews || reviews.length === 0) {
+          grid.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: var(--text-muted);">
+              <i class="fas fa-comments" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+              <h3>No Reviews Yet</h3>
+              <p>Be the first to share your experience with StayNex!</p>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = '';
+        
+        reviews.forEach(review => {
+          const card = document.createElement('div');
+          card.className = 'review-card';
+          
+          // Create star rating display
+          const starsDisplay = '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating);
+          
+          card.innerHTML = `
+            <div class="review-header">
+              <div class="review-avatar">${review.user_initial}</div>
+              <div class="review-user-info">
+                <strong>${review.user_name}</strong>
+                <small>${new Date(review.created_at).toLocaleDateString('en-US', { 
+                  year: 'numeric', 
+                  month: 'short', 
+                  day: 'numeric' 
+                })}</small>
+              </div>
+            </div>
+            <div class="review-rating">${starsDisplay}</div>
+            <p>${review.review_text}</p>
+          `;
+          
+          grid.appendChild(card);
+        });
+
+      } catch (error) {
+        console.error('Error loading reviews:', error);
+        loadingSpinner.classList.remove('active');
+        grid.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: var(--error-color);">
+            <i class="fas fa-exclamation-triangle" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+            <h3>Failed to Load Reviews</h3>
+            <p>Please try refreshing the page.</p>
+          </div>
+        `;
+      }
+    }
+
+    // ===== Utility Functions =====
+    function showMessage(type, message) {
+      const successMsg = document.getElementById('successMessage');
+      const errorMsg = document.getElementById('errorMessage');
+      
+      if (type === 'success') {
+        successMsg.textContent = message;
+        successMsg.classList.add('show');
+        setTimeout(() => successMsg.classList.remove('show'), 4000);
+      } else {
+        errorMsg.textContent = message;
+        errorMsg.classList.add('show');
+        setTimeout(() => errorMsg.classList.remove('show'), 4000);
+      }
+    }
+
+    // ===== Initialize Page =====
+    document.addEventListener('DOMContentLoaded', async function() {
+      // Check login status
+      await checkLoginStatus();
+      
+      // Load reviews from Supabase
+      await displayReviews();
+      
+      // Add login/signup button functionality
+      document.getElementById('loginBtn').addEventListener('click', function() {
+        window.location.href = 'auth.html';
+      });
+      
+      document.getElementById('signupBtn').addEventListener('click', function() {
+        window.location.href = 'auth.html';
+      });
+
+      // Set up real-time subscription for new reviews
+      const reviewsSubscription = supabase
+        .channel('reviews-changes')
+        .on(
+          'postgres_changes',
+          {
+            event: 'INSERT',
+            schema: 'public',
+            table: 'reviews'
+          },
+          async (payload) => {
+            console.log('New review added:', payload);
+            await displayReviews();
+          }
+        )
+        .subscribe();
+    });
+
+    // ===== Responsive Adjustments =====
+    function checkMobile() {
+      if (window.innerWidth <= 768) {
+        closeMobileMenu();
+      }
+    }
+
+    window.addEventListener('resize', checkMobile);
+    window.addEventListener('orientationchange', function() {
+      setTimeout(checkMobile, 100);
+    });
+  </script>
+</body>
+</html>

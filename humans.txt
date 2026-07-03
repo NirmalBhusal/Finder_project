@@ -1,0 +1,13 @@
+/* TEAM */
+Developer: Nirmal Bhusal
+Site: nirmalbhusal.com.np
+Twitter: @yourhandle
+
+/* THANKS */
+Icons: Font Awesome
+Fonts: Google Fonts
+
+/* SITE */
+Last update: 2025
+Language: English
+Doctype: HTML5

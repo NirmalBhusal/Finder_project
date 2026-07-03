@@ -1,0 +1,22 @@
+{
+  "name": "StayNex - Property Platform",
+  "short_name": "StayNex",
+  "description": "Discover and list properties with StayNex",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050910",
+  "theme_color": "#00ffcc",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "images/icon1.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "images/icon2.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nepal Address Selector</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 22px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .address-selector {
+            position: relative;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .selector-button {
+            width: 100%;
+            padding: 14px 18px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(52, 152, 219, 0.2);
+        }
+
+        .selector-button:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(52, 152, 219, 0.3);
+        }
+
+        .selector-button i {
+            transition: transform 0.3s ease;
+        }
+
+        .selector-button.active i {
+            transform: rotate(180deg);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-top: 5px;
+            overflow: hidden;
+            max-height: 0;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .dropdown-menu.active {
+            max-height: 300px;
+            opacity: 1;
+            overflow-y: auto;
+        }
+
+        .dropdown-item {
+            padding: 12px 18px;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f1f1;
+            transition: background 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dropdown-item:hover {
+            background: #f8f9fa;
+        }
+
+        .dropdown-item .edit-icon {
+            color: #3498db;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .dropdown-item:hover .edit-icon {
+            opacity: 1;
+        }
+
+        .complete-address {
+            margin-top: 20px;
+            padding: 18px;
+            background: #2c3e50;
+            color: white;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            border: 2px dashed #3498db;
+            min-height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .additional-address {
+            margin-top: 15px;
+            display: none;
+        }
+
+        .additional-address input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .additional-address input:focus {
+            outline: none;
+            border-color: #2980b9;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .additional-address.active {
+            display: block;
+        }
+
+        .nepal-flag {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .nepal-flag i {
+            font-size: 35px;
+            color: #DC143C;
+        }
+
+        .search-box {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .custom-input {
+            padding: 12px 18px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .custom-input input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .custom-input button {
+            width: 100%;
+            padding: 8px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .custom-input button:hover {
+            background: #219653;
+        }
+
+        .progress-bar {
+            height: 3px;
+            background: #ecf0f1;
+            border-radius: 2px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: #3498db;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .address-steps {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .address-step {
+            background: #f8f9fa;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .address-step:hover {
+            background: #e9ecef;
+        }
+
+        .address-step i {
+            color: #3498db;
+            font-size: 12px;
+        }
+
+        .address-step.active {
+            background: #3498db;
+            color: white;
+        }
+
+        .address-step.active i {
+            color: white;
+        }
+
+        .reset-button {
+            width: 100%;
+            padding: 10px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .reset-button:hover {
+            background: #c0392b;
+        }
+
+        .confirmation-dialog {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .confirmation-dialog.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .confirmation-content {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .confirmation-content h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .confirmation-content p {
+            margin-bottom: 20px;
+            color: #7f8c8d;
+        }
+
+        .confirmation-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .confirmation-buttons button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .confirm-btn {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .confirm-btn:hover {
+            background: #c0392b;
+        }
+
+        .cancel-btn {
+            background: #bdc3c7;
+            color: #2c3e50;
+        }
+
+        .cancel-btn:hover {
+            background: #95a5a6;
+        }
+
+        .location-button {
+            width: 100%;
+            padding: 12px;
+            background: #9b59b6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            box-shadow: 0 4px 6px rgba(155, 89, 182, 0.2);
+        }
+
+        .location-button:hover {
+            background: #8e44ad;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(155, 89, 182, 0.3);
+        }
+
+        .location-button:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .location-button.loading {
+            background: #7f8c8d;
+        }
+
+        .location-button.loading i {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .location-status {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 14px;
+            text-align: center;
+            display: none;
+        }
+
+        .location-status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .location-status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .exact-location {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+            display: none;
+        }
+
+        .exact-location.active {
+            display: block;
+        }
+
+        .exact-location h3 {
+            font-size: 16px;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .exact-location p {
+            font-size: 14px;
+            color: #7f8c8d;
+            line-height: 1.4;
+        }
+
+        .location-accuracy {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #95a5a6;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .accuracy-high {
+            color: #27ae60;
+        }
+
+        .accuracy-medium {
+            color: #f39c12;
+        }
+
+        .accuracy-low {
+            color: #e74c3c;
+        }
+        
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nepal-flag">
+            <i class="fas fa-flag"></i>
+        </div>
+        
+        <h1>Nepal Address Selector</h1>
+        <p class="subtitle">Select your location step by step or use your current location</p>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progressBar"></div>
+        </div>
+        
+        <div class="address-steps" id="addressSteps">
+            <!-- Address steps will be populated by JavaScript -->
+        </div>
+        
+        <div class="address-selector">
+            <button class="selector-button" id="selectorButton">
+                <span id="buttonText">Select Province</span>
+                <i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="dropdown-menu" id="dropdownMenu">
+                <!-- Options will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <div class="additional-address" id="additionalAddress">
+            <input type="text" id="additionalAddressInput" placeholder="If any other additional details">
+        </div>
+        
+        <div class="exact-location" id="exactLocation">
+            <h3><i class="fas fa-map-marker-alt"></i> Your Current Location</h3>
+            <p id="exactLocationText">Location details will appear here</p>
+            <div class="location-accuracy">
+                <i class="fas fa-crosshairs"></i>
+                <span id="accuracyInfo">Accuracy: Unknown</span>
+            </div>
+        </div>
+        
+        <div class="complete-address" id="completeAddress">
+            Nepal (You not selecting ate)
+        </div>
+        
+        <button class="location-button" id="locationButton">
+            <i class="fas fa-location-arrow"></i>
+            Choose Current Location
+        </button>
+        
+        <div class="location-status" id="locationStatus"></div>
+        
+        <button class="reset-button" id="resetButton">
+            <i class="fas fa-redo"></i>
+            Reset Address
+        </button>
+    </div>
+
+    <div class="confirmation-dialog" id="confirmationDialog">
+        <div class="confirmation-content">
+            <h3>Reset Address</h3>
+            <p>Are you sure you want to reset the address? All your selections will be lost.</p>
+            <div class="confirmation-buttons">
+                <button class="cancel-btn" id="cancelReset">Cancel</button>
+                <button class="confirm-btn" id="confirmReset">Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================================
+        // EASILY MODIFIABLE DATA STRUCTURE
+        // ================================
+
+        const nepalData = {
+            // Add provinces here
+            provinces: [
+                { id: 1, name: "Province 1" },
+                { id: 2, name: "Province 2" },
+                { id: 3, name: "Bagmati Province" },
+                { id: 4, name: "Gandaki Province" },
+                { id: 5, name: "Lumbini Province" },
+                { id: 6, name: "Karnali Province" },
+                { id: 7, name: "Sudurpashchim Province" }
+            ],
+
+            // Add districts here - use province ID as key
+            districts: {
+                1: ["Bhojpur", "Dhankuta", "Ilam", "Jhapa", "Khotang", "Morang", "Okhaldhunga", "Panchthar", "Sankhuwasabha", "Solukhumbu", "Sunsari", "Taplejung", "Terhathum", "Udayapur"],
+                2: ["Parsa", "Bara", "Rautahat", "Sarlahi", "Dhanusha", "Siraha", "Mahottari", "Saptari"],
+                3: ["Sindhuli", "Ramechhap", "Dolakha", "Bhaktapur", "Dhading", "Kathmandu", "Kavrepalanchok", "Lalitpur", "Nuwakot", "Rasuwa", "Sindhupalchok", "Chitwan", "Makwanpur"],
+                4: ["Baglung", "Gorkha", "Kaski", "Lamjung", "Manang", "Mustang", "Myagdi", "Nawalpur", "Parbat", "Syangja", "Tanahun"],
+                5: ["Kapilvastu", "Parasi", "Rupandehi", "Arghakhanchi", "Gulmi", "Palpa", "Dang", "Pyuthan", "Rolpa", "Eastern Rukum", "Banke", "Bardiya"],
+                6: ["Western Rukum", "Salyan", "Dolpa", "Humla", "Jumla", "Kalikot", "Mugu", "Surkhet", "Dailekh", "Jajarkot"],
+                7: ["Kailali", "Achham", "Doti", "Bajhang", "Bajura", "Kanchanpur", "Dadeldhura", "Baitadi", "Darchula"]
+            },
+
+            // Add municipalities/local levels here - use district name as key
+            municipalities: {
+                "Arghakhanchi": ["Sandhikharka Municipality", "Bhumikasthan Municipality", "Shitganga Municipality", "Chhatradev Rural Municipality", "Panini Rural Municipality", "Malarani Rural Municipality"],
+                "Kapilvastu": ["Kapilbastu Municipality", "Banganga Municipality", "Buddhabhumi Municipality", "Shivaraj Municipality", "Krishnanagar Municipality", "Maharajgunj Municipality", "Mayadevi Rural Municipality", "Yashodhara Rural Municipality", "Suddhodhan Rural Municipality", "Bijayanagar Rural Municipality"],
+                "Rupandehi": ["Butwal Sub-Metropolitan City", "Devdaha Municipality", "Lumbini Sanskritik Municipality", "Sainamaina Municipality", "Siddharthanagar Municipality", "Tilottama Municipality", "Gaidahawa Rural Municipality", "Kanchan Rural Municipality", "Kotahimai Rural Municipality", "Marchawari Rural Municipality", "Mayadevi Rural Municipality", "Omsatiya Rural Municipality", "Rohini Rural Municipality", "Sammarimai Rural Municipality", "Suddhodhan Rural Municipality", "Siyari Rural Municipality"],
+                "Kathmandu": ["Kathmandu Metropolitan City", "Kageshwari Manohara Municipality", "Budhanilkantha Municipality", "Tokha Municipality", "Gokarneshwar Municipality", "Chandragiri Municipality", "Tarakeshwar Municipality", "Dakshinkali Municipality", "Nagarkot Municipality", "Kirtipur Municipality", "Shankharapur Municipality"],
+                "Lalitpur": ["Lalitpur Metropolitan City", "Mahalaxmi Municipality", "Godawari Municipality", "Konjyosom Rural Municipality", "Bagmati Rural Municipality", "Mahankal Rural Municipality"],
+                "Bhaktapur": ["Bhaktapur Municipality", "Madhyapur Thimi Municipality", "Suryabinayak Municipality", "Changunarayan Municipality"],
+                // Add more districts and their municipalities here
+            },
+
+            // Add wards here - use municipality name as key
+            wards: {
+                "Malarani Rural Municipality": ["Ward 1", "Ward 2", "Ward 3", "Ward 4", "Ward 5", "Ward 6", "Ward 7", "Ward 8", "Ward 9"],
+                "Sandhikharka Municipality": ["Ward 1", "Ward 2", "Ward 3", "Ward 4", "Ward 5", "Ward 6", "Ward 7", "Ward 8", "Ward 9", "Ward 10", "Ward 11"],
+                "Kathmandu Metropolitan City": ["Ward 1", "Ward 2", "Ward 3", "Ward 4", "Ward 5", "Ward 6", "Ward 7", "Ward 8", "Ward 9", "Ward 10", "Ward 11", "Ward 12", "Ward 13", "Ward 14", "Ward 15", "Ward 16", "Ward 17", "Ward 18", "Ward 19", "Ward 20", "Ward 21", "Ward 22", "Ward 23", "Ward 24", "Ward 25", "Ward 26", "Ward 27", "Ward 28", "Ward 29", "Ward 30", "Ward 31", "Ward 32"],
+                "Lalitpur Metropolitan City": ["Ward 1", "Ward 2", "Ward 3", "Ward 4", "Ward 5", "Ward 6", "Ward 7", "Ward 8", "Ward 9", "Ward 10", "Ward 11", "Ward 12", "Ward 13", "Ward 14", "Ward 15", "Ward 16", "Ward 17", "Ward 18", "Ward 19", "Ward 20", "Ward 21", "Ward 22", "Ward 23", "Ward 24", "Ward 25", "Ward 26", "Ward 27", "Ward 28", "Ward 29", "Ward 30", "Ward 31", "Ward 32"],
+                "Bhaktapur Municipality": ["Ward 1", "Ward 2", "Ward 3", "Ward 4", "Ward 5", "Ward 6", "Ward 7", "Ward 8", "Ward 9", "Ward 10", "Ward 11", "Ward 12", "Ward 13", "Ward 14", "Ward 15", "Ward 16", "Ward 17"],
+                // Add more municipalities and their wards here
+            },
+
+            // Add toles/areas here - use ward name as key
+            toles: {
+                "Ward 1": ["Bazar Tole", "Gairi Tole", "Pipalbot", "Tallo Tole", "Mathillo Tole"],
+                "Ward 2": ["Bangi", "Bajhari", "Dada", "Khalte", "Khola Tole"],
+                "Ward 3": ["Basantapur", "Chisapani", "Dandagaun", "Gairaha", "Jhirubas"],
+                "Ward 10": ["Thamel", "Paknajol", "Chhetrapati", "Jyatha"],
+                "Ward 11": ["Asan", "Keltole", "Bhotebahal", "Indrachowk"],
+                "Ward 17": ["New Road", "Basantapur", "Hanuman Dhoka", "Makhan"],
+                // Add more wards and their toles here
+            }
+        };
+
+        // ================================
+        // MAIN APPLICATION CODE
+        // ================================
+
+        // DOM elements
+        const selectorButton = document.getElementById('selectorButton');
+        const buttonText = document.getElementById('buttonText');
+        const dropdownMenu = document.getElementById('dropdownMenu');
+        const completeAddress = document.getElementById('completeAddress');
+        const progressBar = document.getElementById('progressBar');
+        const additionalAddress = document.getElementById('additionalAddress');
+        const additionalAddressInput = document.getElementById('additionalAddressInput');
+        const addressSteps = document.getElementById('addressSteps');
+        const resetButton = document.getElementById('resetButton');
+        const confirmationDialog = document.getElementById('confirmationDialog');
+        const confirmReset = document.getElementById('confirmReset');
+        const cancelReset = document.getElementById('cancelReset');
+        const locationButton = document.getElementById('locationButton');
+        const locationStatus = document.getElementById('locationStatus');
+        const exactLocation = document.getElementById('exactLocation');
+        const exactLocationText = document.getElementById('exactLocationText');
+        const accuracyInfo = document.getElementById('accuracyInfo');
+
+        // State variables
+        let currentStep = 'province';
+        let selectedProvince = null;
+        let selectedDistrict = null;
+        let selectedMunicipality = null;
+        let selectedWard = null;
+        let selectedTole = null;
+        let customLocation = null;
+        let additionalAddressText = '';
+        let exactLocationDetails = null;
+
+        // Initialize the dropdown
+        function initializeDropdown() {
+            populateDropdown(nepalData.provinces.map(p => p.name));
+            updateProgressBar();
+            updateCompleteAddress();
+            updateAddressSteps();
+            
+            // Add event listener for additional address input
+            additionalAddressInput.addEventListener('input', function() {
+                additionalAddressText = this.value.trim();
+                updateCompleteAddress();
+            });
+            
+            // Add event listeners for reset functionality
+            resetButton.addEventListener('click', showResetConfirmation);
+            confirmReset.addEventListener('click', resetAddress);
+            cancelReset.addEventListener('click', hideResetConfirmation);
+            
+            // Add event listener for location button
+            locationButton.addEventListener('click', getCurrentLocation);
+        }
+
+        // Populate dropdown with items
+        function populateDropdown(items) {
+            dropdownMenu.innerHTML = '';
+            
+            // Add search box for longer lists
+            if (items.length > 8) {
+                const searchBox = document.createElement('div');
+                searchBox.className = 'search-box';
+                searchBox.innerHTML = '<input type="text" id="searchInput" placeholder="Search..." autocomplete="off">';
+                dropdownMenu.appendChild(searchBox);
+                
+                const searchInput = document.getElementById('searchInput');
+                searchInput.addEventListener('input', function() {
+                    const searchTerm = this.value.toLowerCase();
+                    const filteredItems = items.filter(item => 
+                        item.toLowerCase().includes(searchTerm)
+                    );
+                    renderDropdownItems(filteredItems);
+                });
+                
+                renderDropdownItems(items);
+            } else {
+                renderDropdownItems(items);
+            }
+
+            // Add custom input option if no items found or for final step
+            if (items.length === 0 || currentStep === 'tole') {
+                addCustomInputOption();
+            }
+        }
+        
+        // Render dropdown items
+        function renderDropdownItems(items) {
+            // Clear existing items (except search box)
+            const searchBox = dropdownMenu.querySelector('.search-box');
+            dropdownMenu.innerHTML = '';
+            if (searchBox) {
+                dropdownMenu.appendChild(searchBox);
+            }
+            
+            // Add items
+            items.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'dropdown-item';
+                
+                // Check if this item is already selected
+                const isSelected = checkIfSelected(item);
+                
+                itemElement.innerHTML = `
+                    <span>${item}</span>
+                    ${isSelected ? '<i class="fas fa-edit edit-icon"></i>' : ''}
+                `;
+                
+                itemElement.addEventListener('click', () => handleSelection(item));
+                dropdownMenu.appendChild(itemElement);
+            });
+            
+            // Show message if no items
+            if (items.length === 0) {
+                const noResults = document.createElement('div');
+                noResults.className = 'dropdown-item';
+                noResults.textContent = 'No results found';
+                noResults.style.color = '#999';
+                noResults.style.cursor = 'default';
+                dropdownMenu.appendChild(noResults);
+            }
+        }
+        
+        // Check if an item is already selected
+        function checkIfSelected(item) {
+            switch(currentStep) {
+                case 'province': return selectedProvince === item;
+                case 'district': return selectedDistrict === item;
+                case 'municipality': return selectedMunicipality === item;
+                case 'ward': return selectedWard === item;
+                case 'tole': return selectedTole === item;
+                default: return false;
+            }
+        }
+
+        // Add custom input option
+        function addCustomInputOption() {
+            const customDiv = document.createElement('div');
+            customDiv.className = 'custom-input';
+            customDiv.innerHTML = `
+                <input type="text" id="customLocationInput" placeholder="Enter your ${getCurrentStepName()} name" autocomplete="off">
+                <button id="addCustomLocation">Add Custom ${getCurrentStepName()}</button>
+            `;
+            dropdownMenu.appendChild(customDiv);
+            
+            document.getElementById('addCustomLocation').addEventListener('click', addCustomLocation);
+        }
+
+        // Get current step name for display
+        function getCurrentStepName() {
+            switch(currentStep) {
+                case 'province': return 'Province';
+                case 'district': return 'District';
+                case 'municipality': return 'Municipality';
+                case 'ward': return 'Ward';
+                case 'tole': return 'Tole/Area';
+                default: return 'Location';
+            }
+        }
+
+        // Handle custom location input
+        function addCustomLocation() {
+            const customInput = document.getElementById('customLocationInput');
+            const locationName = customInput.value.trim();
+            
+            if (locationName) {
+                customLocation = locationName;
+                handleSelection(locationName);
+            } else {
+                alert(`Please enter a ${getCurrentStepName()} name`);
+            }
+        }
+
+        // Handle selection from dropdown
+        function handleSelection(selection) {
+            // Reset custom location when making a new selection
+            customLocation = null;
+
+            if (currentStep === 'province') {
+                selectedProvince = selection;
+                buttonText.textContent = `Select District in ${selection}`;
+                currentStep = 'district';
+                
+                // Get districts for selected province
+                const provinceId = nepalData.provinces.find(p => p.name === selection).id;
+                const districts = nepalData.districts[provinceId] || [];
+                populateDropdown(districts);
+                
+            } else if (currentStep === 'district') {
+                selectedDistrict = selection;
+                buttonText.textContent = `Select Municipality in ${selection}`;
+                currentStep = 'municipality';
+                
+                // Get municipalities for selected district
+                const municipalities = nepalData.municipalities[selection] || [];
+                populateDropdown(municipalities);
+                
+            } else if (currentStep === 'municipality') {
+                selectedMunicipality = selection;
+                buttonText.textContent = `Select Ward in ${selection}`;
+                currentStep = 'ward';
+                
+                // Get wards for selected municipality
+                const wards = nepalData.wards[selection] || [];
+                populateDropdown(wards);
+                
+            } else if (currentStep === 'ward') {
+                selectedWard = selection;
+                buttonText.textContent = `Select Tole in ${selection}`;
+                currentStep = 'tole';
+                
+                // Get toles for selected ward
+                const toles = nepalData.toles[selection] || [];
+                populateDropdown(toles);
+                
+            } else if (currentStep === 'tole') {
+                selectedTole = selection;
+                buttonText.textContent = '✓ Address Complete';
+                selectorButton.disabled = true;
+                selectorButton.style.background = '#27ae60';
+                currentStep = 'complete';
+                
+                // Show additional address input
+                additionalAddress.classList.add('active');
+                additionalAddressInput.focus();
+            }
+            
+            updateProgressBar();
+            updateCompleteAddress();
+            updateAddressSteps();
+            toggleDropdown();
+        }
+
+        // Update address steps display
+        function updateAddressSteps() {
+            addressSteps.innerHTML = '';
+            
+            const steps = [
+                { key: 'province', label: 'Province', value: selectedProvince },
+                { key: 'district', label: 'District', value: selectedDistrict },
+                { key: 'municipality', label: 'Municipality', value: selectedMunicipality },
+                { key: 'ward', label: 'Ward', value: selectedWard },
+                { key: 'tole', label: 'Tole', value: selectedTole }
+            ];
+            
+            steps.forEach(step => {
+                if (step.value) {
+                    const stepElement = document.createElement('div');
+                    stepElement.className = `address-step ${currentStep === step.key ? 'active' : ''}`;
+                    stepElement.innerHTML = `
+                        <span>${step.label}: ${step.value}</span>
+                        <i class="fas fa-edit"></i>
+                    `;
+                    stepElement.addEventListener('click', () => navigateToStep(step.key));
+                    addressSteps.appendChild(stepElement);
+                }
+            });
+        }
+
+        // Navigate to a specific step
+        function navigateToStep(step) {
+            currentStep = step;
+            selectorButton.disabled = false;
+            selectorButton.style.background = '#3498db';
+            
+            // Reset steps after the selected step
+            switch(step) {
+                case 'province':
+                    selectedProvince = null;
+                    selectedDistrict = null;
+                    selectedMunicipality = null;
+                    selectedWard = null;
+                    selectedTole = null;
+                    break;
+                case 'district':
+                    selectedDistrict = null;
+                    selectedMunicipality = null;
+                    selectedWard = null;
+                    selectedTole = null;
+                    break;
+                case 'municipality':
+                    selectedMunicipality = null;
+                    selectedWard = null;
+                    selectedTole = null;
+                    break;
+                case 'ward':
+                    selectedWard = null;
+                    selectedTole = null;
+                    break;
+                case 'tole':
+                    selectedTole = null;
+                    break;
+            }
+            
+            // Update UI based on the selected step
+            switch(step) {
+                case 'province':
+                    buttonText.textContent = 'Select Province';
+                    populateDropdown(nepalData.provinces.map(p => p.name));
+                    break;
+                case 'district':
+                    buttonText.textContent = `Select District in ${selectedProvince}`;
+                    const provinceId = nepalData.provinces.find(p => p.name === selectedProvince).id;
+                    const districts = nepalData.districts[provinceId] || [];
+                    populateDropdown(districts);
+                    break;
+                case 'municipality':
+                    buttonText.textContent = `Select Municipality in ${selectedDistrict}`;
+                    const municipalities = nepalData.municipalities[selectedDistrict] || [];
+                    populateDropdown(municipalities);
+                    break;
+                case 'ward':
+                    buttonText.textContent = `Select Ward in ${selectedMunicipality}`;
+                    const wards = nepalData.wards[selectedMunicipality] || [];
+                    populateDropdown(wards);
+                    break;
+                case 'tole':
+                    buttonText.textContent = `Select Tole in ${selectedWard}`;
+                    const toles = nepalData.toles[selectedWard] || [];
+                    populateDropdown(toles);
+                    break;
+            }
+            
+            updateProgressBar();
+            updateCompleteAddress();
+            updateAddressSteps();
+            
+            // Hide additional address if not complete
+            if (step !== 'complete') {
+                additionalAddress.classList.remove('active');
+            }
+        }
+
+        // Update complete address display
+        function updateCompleteAddress() {
+            let addressParts = [];
+            
+            if (selectedProvince) addressParts.push(selectedProvince);
+            if (selectedDistrict) addressParts.push(selectedDistrict);
+            if (selectedMunicipality) addressParts.push(selectedMunicipality);
+            if (selectedWard) addressParts.push(selectedWard);
+            if (selectedTole) addressParts.push(selectedTole);
+            
+            // Add custom location if exists
+            if (customLocation) {
+                addressParts.push(`[${customLocation}]`);
+            }
+            
+            let addressText = 'Nepal';
+            if (addressParts.length > 0) {
+                addressText += ' - ' + addressParts.join(', ');
+            }
+            
+            // Add additional address details if provided
+            if (additionalAddressText) {
+                addressText += ' ' + additionalAddressText;
+            }
+            
+            if (addressParts.length === 0 && !additionalAddressText) {
+                completeAddress.textContent = 'Nepal - [Your address will appear here]';
+            } else {
+                completeAddress.textContent = addressText;
+            }
+        }
+
+        // Toggle dropdown visibility
+        function toggleDropdown() {
+            selectorButton.classList.toggle('active');
+            dropdownMenu.classList.toggle('active');
+        }
+        
+        // Update progress bar
+        function updateProgressBar() {
+            let progress = 0;
+            
+            if (currentStep === 'province') progress = 0;
+            else if (currentStep === 'district') progress = 20;
+            else if (currentStep === 'municipality') progress = 40;
+            else if (currentStep === 'ward') progress = 60;
+            else if (currentStep === 'tole') progress = 80;
+            else if (currentStep === 'complete') progress = 100;
+            
+            progressBar.style.width = `${progress}%`;
+        }
+
+        // Show reset confirmation dialog
+        function showResetConfirmation() {
+            confirmationDialog.classList.add('active');
+        }
+
+        // Hide reset confirmation dialog
+        function hideResetConfirmation() {
+            confirmationDialog.classList.remove('active');
+        }
+
+        // Reset address completely
+        function resetAddress() {
+            currentStep = 'province';
+            selectedProvince = null;
+            selectedDistrict = null;
+            selectedMunicipality = null;
+            selectedWard = null;
+            selectedTole = null;
+            customLocation = null;
+            additionalAddressText = '';
+            additionalAddressInput.value = '';
+            exactLocationDetails = null;
+            
+            buttonText.textContent = 'Select Province';
+            selectorButton.disabled = false;
+            selectorButton.style.background = '#3498db';
+            additionalAddress.classList.remove('active');
+            exactLocation.classList.remove('active');
+            
+            populateDropdown(nepalData.provinces.map(p => p.name));
+            updateProgressBar();
+            updateCompleteAddress();
+            updateAddressSteps();
+            hideResetConfirmation();
+            
+            // Reset location status
+            locationStatus.className = 'location-status';
+            locationStatus.textContent = '';
+        }
+
+        // Get current location using Geolocation API
+        function getCurrentLocation() {
+            // Show loading state
+            locationButton.classList.add('loading');
+            locationButton.disabled = true;
+            locationStatus.className = 'location-status';
+            locationStatus.textContent = 'Detecting your location with high precision...';
+            
+            if (!navigator.geolocation) {
+                showLocationError('Geolocation is not supported by your browser');
+                return;
+            }
+            
+            // Use high accuracy mode for precise location
+            const options = {
+                enableHighAccuracy: true,
+                timeout: 20000,
+                maximumAge: 0
+            };
+            
+            navigator.geolocation.getCurrentPosition(
+                // Success callback
+                (position) => {
+                    const latitude = position.coords.latitude;
+                    const longitude = position.coords.longitude;
+                    const accuracy = position.coords.accuracy;
+                    
+                    // Update accuracy info with color coding
+                    updateAccuracyInfo(accuracy);
+                    
+                    // Show exact location section
+                    exactLocation.classList.add('active');
+                    exactLocationText.textContent = `Latitude: ${latitude.toFixed(6)}, Longitude: ${longitude.toFixed(6)}`;
+                    
+                    // Reverse geocoding to get address from coordinates
+                    reverseGeocode(latitude, longitude, accuracy);
+                },
+                // Error callback
+                (error) => {
+                    let errorMessage = 'Unable to retrieve your location';
+                    
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            errorMessage = 'Location access denied. Please allow location access and try again.';
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            errorMessage = 'Location information is unavailable.';
+                            break;
+                        case error.TIMEOUT:
+                            errorMessage = 'Location request timed out. Please try again.';
+                            break;
+                    }
+                    
+                    showLocationError(errorMessage);
+                },
+                options
+            );
+        }
+
+        // Update accuracy information with color coding
+        function updateAccuracyInfo(accuracy) {
+            let accuracyClass = '';
+            let accuracyText = '';
+            
+            if (accuracy < 20) {
+                accuracyClass = 'accuracy-high';
+                accuracyText = `Accuracy: ${Math.round(accuracy)} meters (Very High Precision)`;
+            } else if (accuracy < 100) {
+                accuracyClass = 'accuracy-medium';
+                accuracyText = `Accuracy: ${Math.round(accuracy)} meters (High Precision)`;
+            } else {
+                accuracyClass = 'accuracy-low';
+                accuracyText = `Accuracy: ${Math.round(accuracy)} meters (Low Precision)`;
+            }
+            
+            accuracyInfo.className = accuracyClass;
+            accuracyInfo.textContent = accuracyText;
+        }
+
+        // Reverse geocode coordinates to get address
+        function reverseGeocode(latitude, longitude, accuracy) {
+            // Using OpenStreetMap Nominatim API for reverse geocoding
+            const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`;
+            
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    // Extract address components
+                    const address = data.address;
+                    
+                    // Store exact location details
+                    exactLocationDetails = {
+                        latitude,
+                        longitude,
+                        accuracy,
+                        address: data.display_name,
+                        components: address
+                    };
+                    
+                    // Update exact location text with full address
+                    exactLocationText.textContent = data.display_name || `Latitude: ${latitude.toFixed(6)}, Longitude: ${longitude.toFixed(6)}`;
+                    
+                    // For Nepal, we'll try to extract province, district, municipality, etc.
+                    let province = address.state || address.region;
+                    let district = address.county || address.state_district;
+                    let municipality = address.city || address.town || address.village || address.municipality;
+                    
+                    // Update the UI with detected location
+                    updateLocationInUI(province, district, municipality);
+                    
+                    // Show success message
+                    showLocationSuccess('High precision location detected successfully!');
+                })
+                .catch(error => {
+                    console.error('Reverse geocoding error:', error);
+                    
+                    // Try alternative geocoding service if first one fails
+                    tryAlternativeGeocoding(latitude, longitude, accuracy);
+                });
+        }
+
+        // Try alternative geocoding service
+        function tryAlternativeGeocoding(latitude, longitude, accuracy) {
+            // Using BigDataCloud API as alternative
+            const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`;
+            
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    // Store exact location details
+                    exactLocationDetails = {
+                        latitude,
+                        longitude,
+                        accuracy,
+                        address: data.localityInfo?.informative?.[0]?.name || data.locality || 'Unknown location',
+                        components: data
+                    };
+                    
+                    // Update exact location text
+                    exactLocationText.textContent = exactLocationDetails.address;
+                    
+                    // Extract location components
+                    let province = data.principalSubdivision;
+                    let district = data.city || data.locality;
+                    
+                    // Update the UI with detected location
+                    updateLocationInUI(province, district, null);
+                    
+                    // Show success message
+                    showLocationSuccess('High precision location detected successfully!');
+                })
+                .catch(error => {
+                    console.error('Alternative geocoding error:', error);
+                    
+                    // If both services fail, still show coordinates
+                    exactLocationDetails = {
+                        latitude,
+                        longitude,
+                        accuracy,
+                        address: `Latitude: ${latitude.toFixed(6)}, Longitude: ${longitude.toFixed(6)}`,
+                        components: null
+                    };
+                    
+                    // Update exact location text
+                    exactLocationText.textContent = exactLocationDetails.address;
+                    
+                    showLocationError('Could not get address details, but coordinates are available');
+                });
+        }
+
+        // Update UI with detected location
+        function updateLocationInUI(province, district, municipality) {
+            // Reset current selections
+            resetAddress();
+            
+            // Try to match province
+            if (province) {
+                const matchedProvince = nepalData.provinces.find(p => 
+                    p.name.toLowerCase().includes(province.toLowerCase()) || 
+                    province.toLowerCase().includes(p.name.toLowerCase())
+                );
+                
+                if (matchedProvince) {
+                    selectedProvince = matchedProvince.name;
+                    currentStep = 'district';
+                    
+                    // Try to match district
+                    if (district) {
+                        const provinceId = matchedProvince.id;
+                        const districts = nepalData.districts[provinceId] || [];
+                        const matchedDistrict = districts.find(d => 
+                            d.toLowerCase().includes(district.toLowerCase()) || 
+                            district.toLowerCase().includes(d.toLowerCase())
+                        );
+                        
+                        if (matchedDistrict) {
+                            selectedDistrict = matchedDistrict;
+                            currentStep = 'municipality';
+                            
+                            // Try to match municipality
+                            if (municipality) {
+                                const municipalities = nepalData.municipalities[matchedDistrict] || [];
+                                const matchedMunicipality = municipalities.find(m => 
+                                    m.toLowerCase().includes(municipality.toLowerCase()) || 
+                                    municipality.toLowerCase().includes(m.toLowerCase())
+                                );
+                                
+                                if (matchedMunicipality) {
+                                    selectedMunicipality = matchedMunicipality;
+                                    currentStep = 'ward';
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            
+            // Update UI
+            if (selectedProvince) {
+                buttonText.textContent = `Select District in ${selectedProvince}`;
+                
+                if (selectedDistrict) {
+                    buttonText.textContent = `Select Municipality in ${selectedDistrict}`;
+                    
+                    if (selectedMunicipality) {
+                        buttonText.textContent = `Select Ward in ${selectedMunicipality}`;
+                    }
+                }
+            }
+            
+            // Update dropdown based on current step
+            switch(currentStep) {
+                case 'province':
+                    populateDropdown(nepalData.provinces.map(p => p.name));
+                    break;
+                case 'district':
+                    const provinceId = nepalData.provinces.find(p => p.name === selectedProvince).id;
+                    const districts = nepalData.districts[provinceId] || [];
+                    populateDropdown(districts);
+                    break;
+                case 'municipality':
+                    const municipalities = nepalData.municipalities[selectedDistrict] || [];
+                    populateDropdown(municipalities);
+                    break;
+                case 'ward':
+                    const wards = nepalData.wards[selectedMunicipality] || [];
+                    populateDropdown(wards);
+                    break;
+            }
+            
+            updateProgressBar();
+            updateCompleteAddress();
+            updateAddressSteps();
+        }
+
+        // Show location success message
+        function showLocationSuccess(message) {
+            locationButton.classList.remove('loading');
+            locationButton.disabled = false;
+            locationStatus.className = 'location-status success';
+            locationStatus.textContent = message;
+            
+            // Auto-hide success message after 5 seconds
+            setTimeout(() => {
+                locationStatus.className = 'location-status';
+                locationStatus.textContent = '';
+            }, 5000);
+        }
+
+        // Show location error message
+        function showLocationError(message) {
+            locationButton.classList.remove('loading');
+            locationButton.disabled = false;
+            locationStatus.className = 'location-status error';
+            locationStatus.textContent = message;
+            
+            // Auto-hide error message after 10 seconds
+            setTimeout(() => {
+                locationStatus.className = 'location-status';
+                locationStatus.textContent = '';
+            }, 10000);
+        }
+
+        // Event listeners
+        selectorButton.addEventListener('click', toggleDropdown);
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!selectorButton.contains(e.target) && !dropdownMenu.contains(e.target)) {
+                selectorButton.classList.remove('active');
+                dropdownMenu.classList.remove('active');
+            }
+        });
+
+        // Initialize the component
+        initializeDropdown();
+    </script>
+</body>
+</html>

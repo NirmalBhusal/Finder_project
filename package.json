@@ -1,0 +1,16 @@
+{
+  "name": "finder-project",
+  "version": "1.0.0",
+  "description": "A simple frontend website project.",
+  "author": "Nirmal Bhusal",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^7.1.9"
+  }
+}

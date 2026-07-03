@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/private/
+
+# Cloudflare cache friendly
+Crawl-delay: 1
+
+Sitemap: https://nirmalbhusal.com.np/sitemap-index.xml
+Sitemap: https://nirmalbhusal.com.np/sitemap.xml

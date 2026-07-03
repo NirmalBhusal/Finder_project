@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentication Callback - StayNex</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: radial-gradient(circle at top, #0f2027, #203a43, #2c5364);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Montserrat', sans-serif;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: rgba(15, 15, 25, 0.85);
+            padding: 3rem;
+            border-radius: 15px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 0 25px rgba(0,255,204,0.4);
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        .loading {
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top: 3px solid #00ffcc;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1.5rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        h2 {
+            color: #00ffcc;
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+        }
+        
+        p {
+            color: #f4eded;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        
+        button {
+            background: linear-gradient(90deg, #00f5ff, #040806);
+            color: #111;
+            border: 1px solid #00ffcc;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 25px rgba(0,255,204,0.4);
+        }
+        
+        .success {
+            color: #00ff87;
+        }
+        
+        .error {
+            color: #ff5555;
+        }
+        
+        .user-info {
+            background: rgba(0,255,204,0.1);
+            border: 1px solid rgba(0,255,204,0.3);
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1.5rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="loading"></div>
+        <h2>Completing Authentication...</h2>
+        <p>Please wait while we sign you in.</p>
+    </div>
+
+    <script>
+        // Supabase Configuration - Use same credentials as main app
+        const SUPABASE_URL = 'https://jtubmyxkafuslqrtkxcb.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp0dWJteXhrYWZ1c2xxcnRreGNiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA1MDYwODIsImV4cCI6MjA3NjA4MjA4Mn0.QuwPl7zliU_Kzi6V0OT6uBieWYT0QHDYzBShNWk8uys';
+        
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        async function handleAuthCallback() {
+            try {
+                // Get the URL hash parameters (OAuth data)
+                const hash = window.location.hash;
+                
+                if (hash && hash.includes('access_token')) {
+                    // This is an OAuth callback, let Supabase handle it
+                    const { data, error } = await supabase.auth.getSession();
+                    
+                    if (error) {
+                        console.error('OAuth error:', error);
+                        throw new Error('Authentication failed: ' + error.message);
+                    }
+
+                    if (data.session) {
+                        // Successfully authenticated via OAuth
+                        const user = data.session.user;
+                        const userRole = user.user_metadata?.user_role || localStorage.getItem("userRole") || "finder";
+                        
+                        // Store user data in localStorage
+                        localStorage.setItem("currentUser", JSON.stringify({
+                            id: user.id,
+                            email: user.email,
+                            name: user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'User',
+                            role: userRole,
+                            avatar: user.user_metadata?.avatar_url
+                        }));
+                        
+                        localStorage.setItem("isLoggedIn", "true");
+                        localStorage.setItem("currentUserId", user.id);
+                        localStorage.setItem("currentUserName", user.user_metadata?.full_name || user.user_metadata?.name || 'User');
+                        localStorage.setItem("userRole", userRole);
+                        
+                        // Show success message
+                        document.querySelector('.container').innerHTML = `
+                            <div style="color: #00ff87; font-size: 3rem; margin-bottom: 1rem;">✓</div>
+                            <h2 class="success">Authentication Successful!</h2>
+                            <div class="user-info">
+                                <p>Welcome, <strong>${user.user_metadata?.full_name || user.email}</strong>!</p>
+                                <p>Role: <strong>${userRole.charAt(0).toUpperCase() + userRole.slice(1)}</strong></p>
+                            </div>
+                            <p>Redirecting to your dashboard...</p>
+                        `;
+                        
+                        // Redirect to appropriate page based on role
+                        setTimeout(() => {
+                            redirectAfterAuth(userRole);
+                        }, 2000);
+                        
+                    } else {
+                        throw new Error('No session found after OAuth callback');
+                    }
+                } else {
+                    // Not an OAuth callback, redirect to login
+                    setTimeout(() => {
+                        window.location.href = "auth.html";
+                    }, 2000);
+                }
+                
+            } catch (error) {
+                console.error('Auth callback error:', error);
+                document.querySelector('.container').innerHTML = `
+                    <div style="color: #ff5555; font-size: 3rem; margin-bottom: 1rem;">✗</div>
+                    <h2 class="error">Authentication Failed</h2>
+                    <p>${error.message || 'There was an error signing you in. Please try again.'}</p>
+                    <button onclick="window.location.href='auth.html'" 
+                            style="background: linear-gradient(90deg, #00f5ff, #040806); color: #111; border: 1px solid #00ffcc; padding: 12px 30px; border-radius: 25px; cursor: pointer; margin-top: 1rem; font-weight: 600;">
+                        Back to Login
+                    </button>
+                    <p style="margin-top: 1rem; font-size: 0.9rem;">
+                        <a href="auth.html" style="color: #00ffcc;">Try again</a>
+                    </p>
+                `;
+            }
+        }
+
+        function redirectAfterAuth(role) {
+            // Use the same redirect logic as your main auth page
+            if (role === "publisher") {
+                localStorage.setItem("canAccessPublisher", "true");
+                window.location.href = "publisher.html";
+            } 
+            else if (role === "finder") {
+                localStorage.setItem("canAccessFinder", "true");
+                window.location.href = "finder.html";
+            } 
+            else if (role === "both") {
+                localStorage.setItem("canAccessPublisher", "true");
+                localStorage.setItem("canAccessFinder", "true");
+                window.location.href = "dashboard.html";
+            }
+            else {
+                // Default redirect
+                window.location.href = "index.html";
+            }
+        }
+
+        // Also handle the case where user directly visits this page without OAuth
+        async function checkExistingSession() {
+            try {
+                const { data, error } = await supabase.auth.getSession();
+                
+                if (!error && data.session) {
+                    // User already has a session, redirect them
+                    const userRole = data.session.user.user_metadata?.user_role || localStorage.getItem("userRole") || "finder";
+                    redirectAfterAuth(userRole);
+                } else {
+                    // No session, proceed with OAuth callback handling
+                    handleAuthCallback();
+                }
+            } catch (error) {
+                console.error('Session check error:', error);
+                handleAuthCallback();
+            }
+        }
+
+        // Handle the OAuth callback when page loads
+        document.addEventListener('DOMContentLoaded', checkExistingSession);
+
+        // Also handle browser back/forward navigation
+        window.addEventListener('popstate', function() {
+            checkExistingSession();
+        });
+    </script>
+</body>
+</html>

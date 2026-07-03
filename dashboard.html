@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choose Your Path - StayNex</title>
+    <style>
+        body {
+            background: radial-gradient(circle at top, #0f2027, #203a43, #2c5364);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Montserrat', sans-serif;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        .dashboard-container {
+            background: rgba(15, 15, 25, 0.85);
+            backdrop-filter: blur(15px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 0 25px rgba(0,255,204,0.4);
+            max-width: 500px;
+            width: 100%;
+        }
+        .role-option {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(0,255,204,0.3);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .role-option:hover {
+            border-color: #00ffcc;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,255,204,0.3);
+        }
+        .role-option h3 {
+            color: #00ffcc;
+            margin-bottom: 10px;
+        }
+        .role-option p {
+            color: #f4eded;
+            margin-bottom: 15px;
+        }
+        .btn {
+            background: linear-gradient(90deg, #00f5ff, #040806);
+            color: #111;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,255,204,0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <h1>Welcome to StayNex!</h1>
+        <p>Choose how you'd like to use our platform:</p>
+        
+        <div class="role-option" onclick="selectRole('finder')">
+            <h3>🏠 As a Finder</h3>
+            <p>Discover amazing properties and spaces for your needs</p>
+            <button class="btn">Go to Finder</button>
+        </div>
+        
+        <div class="role-option" onclick="selectRole('publisher')">
+            <h3>📊 As a Publisher</h3>
+            <p>List and manage your properties</p>
+            <button class="btn">Go to Publisher</button>
+        </div>
+    </div>
+
+    <script>
+        function selectRole(role) {
+            if (role === 'finder') {
+                window.location.href = 'finder.html';
+            } else if (role === 'publisher') {
+                window.location.href = 'publisher.html';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,2185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  
+  <!-- SEO Meta Tags -->
+  <title>StayNex Finder — Discover Properties, Homes & Hotels | Find Your Perfect Space</title>
+  <meta name="description" content="Browse through curated listings of homes, hotels, offices, and properties. Filter by location, category, or price to find your ideal accommodation with StayNex.">
+  <meta name="keywords" content="property finder, real estate search, accommodation, homes for rent, hotels, apartments, staynex finder, property listings">
+  <meta name="author" content="StayNex">
+  <meta name="robots" content="index, follow">
+  
+  <!-- Open Graph Meta Tags -->
+  <meta property="og:title" content="StayNex Finder — Discover Properties, Homes & Hotels">
+  <meta property="og:description" content="Find your perfect space with StayNex. Browse curated property listings with advanced filters and social features.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://nirmalbhusal.com.np/finder">
+  <meta property="og:image" content="https://nirmalbhusal.com.np/images/logo.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:site_name" content="StayNex">
+  <meta property="og:locale" content="en_US">
+  
+  <!-- Twitter Card Meta Tags -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="StayNex Finder — Discover Properties, Homes & Hotels">
+  <meta name="twitter:description" content="Browse through curated listings of homes, hotels, offices, and properties. Find your ideal accommodation with StayNex.">
+  <meta name="twitter:image" content="https://nirmalbhusal.com.np/images/logo.png">
+  <meta name="twitter:site" content="@StayNex">
+  <meta name="twitter:creator" content="@StayNex">
+
+  <!-- Favicon -->
+  <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16x16.png">
+  <link rel="manifest" href="images/site.webmanifest">
+  
+  <!-- Supabase Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Google Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  
+  <style>
+    * { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+    }
+
+    :root {
+      --primary: #00ffcc;
+      --primary-dark: #00bfa5;
+      --secondary: #00f5ff;
+      --accent: #00ff87;
+      --dark-bg: #050910;
+      --card-bg: rgba(15, 15, 25, 0.9);
+      --text-light: #e0e0e0;
+      --text-muted: #888;
+      --border-color: rgba(0,255,204,0.2);
+      --shadow: 0 0 20px rgba(0,255,204,0.1);
+      --shadow-hover: 0 0 25px rgba(0,255,204,0.4);
+      --like-color: #ff4081;
+      --comment-color: #4fc3f7;
+      --follow-color: #76ff03;
+      --facebook-blue: #1877f2;
+      --share-color: #ff9800;
+      --success-color: #00cc66;
+      --warning-color: #ffaa00;
+      --danger-color: #ff5555;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: radial-gradient(circle at top left, #050910, #0a101a, #000);
+      color: var(--text-light);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Header */
+    header {
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center;
+      padding: 1rem clamp(1rem, 4vw, 2rem); 
+      background: rgba(10, 15, 25, 0.95);
+      border-bottom: 1px solid var(--border-color); 
+      backdrop-filter: blur(15px);
+      position: sticky; 
+      top: 0; 
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      min-height: 70px;
+    }
+
+    .brand { 
+      display: flex; 
+      align-items: center; 
+      gap: clamp(0.4rem, 2vw, 0.6rem); 
+    }
+
+    .brand span {
+      font-size: clamp(1.2rem, 4vw, 1.5rem); 
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--secondary), var(--accent));
+      -webkit-background-clip: text; 
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .staynex-logo {
+      width: clamp(35px, 10vw, 50px);
+      height: clamp(35px, 10vw, 50px);
+      object-fit: contain;
+      filter: drop-shadow(0 0 10px rgba(255, 204, 0, 0.4));
+      transition: transform 0.3s ease, filter 0.3s ease;
+      border-radius: 15%;
+    }
+
+    .staynex-logo:hover {
+      transform: scale(1.08);
+      filter: drop-shadow(0 0 18px rgba(255, 204, 0, 0.8));
+    }
+
+    nav { 
+      display: flex; 
+      gap: clamp(0.5rem, 2vw, 1rem); 
+      align-items: center;
+    }
+
+    .btn {
+      border: none; 
+      padding: clamp(0.5rem, 2vw, 0.6rem) clamp(1rem, 3vw, 1.3rem); 
+      border-radius: 25px;
+      font-weight: 600; 
+      cursor: pointer; 
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: clamp(0.875rem, 2vw, 1rem);
+      min-height: 44px;
+      min-width: 44px;
+    }
+
+    .btn.primary {
+      background: linear-gradient(90deg, var(--secondary), var(--accent));
+      color: #111; 
+      box-shadow: var(--shadow);
+    }
+
+    .btn.ghost {
+      border: 1px solid var(--primary); 
+      background: transparent; 
+      color: var(--primary);
+    }
+
+    .btn.success {
+      background: var(--success-color);
+      color: white;
+    }
+
+    .btn.warning {
+      background: var(--warning-color);
+      color: white;
+    }
+
+    .btn.danger {
+      background: var(--danger-color);
+      color: white;
+    }
+
+    .btn.primary:hover,
+    .btn.primary:focus,
+    .btn.ghost:hover,
+    .btn.ghost:focus,
+    .btn.success:hover,
+    .btn.success:focus,
+    .btn.warning:hover,
+    .btn.warning:focus,
+    .btn.danger:hover,
+    .btn.danger:focus { 
+      transform: translateY(-2px); 
+      box-shadow: var(--shadow-hover);
+      outline: none;
+    }
+
+    .btn.facebook { 
+      background: var(--facebook-blue); 
+      color: white; 
+    }
+
+    .btn.location {
+      background: linear-gradient(90deg, var(--share-color), #ff5722);
+      color: white;
+    }
+
+    a {
+      text-decoration: none;
+    }
+
+    /* Mobile Menu Toggle */
+    .mobile-toggle {
+      display: none;
+      background: transparent;
+      border: none;
+      color: var(--primary);
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 0.5rem;
+      border-radius: 5px;
+      transition: all 0.3s;
+      min-width: 44px;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      z-index: 101;
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      padding: clamp(2rem, 6vw, 3rem) clamp(1rem, 4vw, 2rem);
+      background: linear-gradient(135deg, rgba(5, 9, 16, 0.9), rgba(10, 16, 26, 0.7));
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .hero h1 {
+      font-size: clamp(1.8rem, 6vw, 2.5rem);
+      margin-bottom: 1rem;
+      background: linear-gradient(90deg, var(--secondary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      max-width: min(600px, 90vw);
+      margin: 0 auto 1.5rem;
+      line-height: 1.6;
+      font-size: clamp(0.9rem, 2vw, 1rem);
+    }
+
+    /* FILTER BAR */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: clamp(0.8rem, 2vw, 1rem);
+      justify-content: center;
+      background: rgba(10, 15, 30, 0.8);
+      backdrop-filter: blur(15px);
+      padding: clamp(1rem, 3vw, 1.5rem);
+      border-radius: 20px;
+      border: 1px solid var(--border-color);
+      margin: clamp(1rem, 4vw, 2rem) auto;
+      max-width: min(1200px, 95vw);
+      box-shadow: var(--shadow);
+    }
+
+    .filter-field {
+      position: relative;
+      flex: 1 1 min(200px, 100%);
+      min-width: min(180px, 100%);
+    }
+
+    .filter-field input,
+    .filter-field select {
+      width: 100%;
+      padding: clamp(0.7rem, 2vw, 0.8rem) clamp(0.8rem, 2vw, 1rem);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      font-size: clamp(0.85rem, 2vw, 0.95rem);
+      outline: none;
+      transition: all 0.3s;
+      min-height: 44px;
+    }
+
+    .filter-field input:focus,
+    .filter-field select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+    }
+
+    /* GRID / FEED */
+    main { 
+      padding: clamp(1rem, 4vw, 2rem) clamp(4%, 8vw, 8%); 
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .feed {
+      display: grid; 
+      gap: clamp(1rem, 3vw, 2rem);
+      grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    }
+
+    .post-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(0,255,204,0.15);
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.3s ease;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .post-card:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .post-header {
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center;
+      padding: clamp(0.6rem, 2vw, 0.8rem) clamp(0.8rem, 2vw, 1rem);
+      border-bottom: 1px solid rgba(0,255,204,0.1);
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .post-user h4 { 
+      margin: 0; 
+      color: var(--primary); 
+      font-size: clamp(0.9rem, 2vw, 1rem); 
+    }
+
+    .category-tag {
+      display: inline-block;
+      background: linear-gradient(90deg, var(--secondary), var(--accent));
+      color: #111; 
+      font-size: clamp(0.65rem, 2vw, 0.7rem); 
+      font-weight: 700;
+      padding: clamp(0.15rem, 1vw, 0.2rem) clamp(0.4rem, 2vw, 0.6rem); 
+      border-radius: 10px; 
+      margin-top: 0.2rem;
+    }
+
+    .post-image {
+      width: 100%; 
+      height: clamp(180px, 40vw, 220px); 
+      object-fit: cover;
+      border-bottom: 1px solid rgba(0,255,204,0.1);
+    }
+
+    .post-content {
+      padding: clamp(0.8rem, 2vw, 1rem);
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .post-content p {
+      margin: 0.3rem 0;
+      font-size: clamp(0.85rem, 2vw, 0.9rem);
+      color: #ccc;
+    }
+
+    .post-content .desc {
+      color: #aaa;
+      font-style: italic;
+      flex-grow: 1;
+    }
+
+    .price { 
+      color: var(--accent); 
+      font-weight: 700; 
+      font-size: clamp(1rem, 3vw, 1.2rem);
+    }
+
+    /* Social Interactions */
+    .social-interactions {
+      display: flex;
+      justify-content: space-between;
+      margin: 1rem 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 0.8rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .interaction-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      transition: all 0.3s;
+      font-size: 0.9rem;
+      min-height: 44px;
+    }
+
+    .interaction-btn:hover,
+    .interaction-btn:focus {
+      background: rgba(255, 255, 255, 0.05);
+      transform: translateY(-2px);
+      outline: none;
+    }
+
+    .interaction-btn.liked {
+      color: var(--like-color);
+    }
+
+    .interaction-btn.followed {
+      color: var(--follow-color);
+    }
+
+    .interaction-btn.comment {
+      color: var(--comment-color);
+    }
+
+    .interaction-btn.shared {
+      color: var(--share-color);
+    }
+
+    .comments-section {
+      margin-top: 1rem;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+
+    .comments-section.expanded {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .comment {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      padding: 0.8rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .comment-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .comment-author {
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .comment-time {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .comment-text {
+      font-size: 0.9rem;
+      color: var(--text-light);
+    }
+
+    .add-comment {
+      display: flex;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .comment-input {
+      flex-grow: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(0,255,204,0.3);
+      border-radius: 20px;
+      padding: 0.8rem 1rem;
+      color: var(--text-light);
+      outline: none;
+      min-width: 200px;
+    }
+
+    .comment-submit {
+      background: var(--primary);
+      color: #111;
+      border: none;
+      border-radius: 20px;
+      padding: 0.8rem 1.5rem;
+      cursor: pointer;
+      font-weight: 600;
+      min-height: 44px;
+    }
+
+    /* Social Stats */
+    .social-stats {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .social-stat {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255,255,255,0.05);
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+    }
+
+    .social-stat.likes { color: var(--like-color); }
+    .social-stat.comments { color: var(--comment-color); }
+    .social-stat.followers { color: var(--follow-color); }
+    .social-stat.shares { color: var(--share-color); }
+
+    /* Contact Button */
+    .contact-btn {
+      width: 100%; 
+      background: linear-gradient(90deg, var(--secondary), var(--accent));
+      border: none; 
+      color: #111; 
+      border-radius: 20px;
+      padding: clamp(0.6rem, 2vw, 0.7rem); 
+      margin-top: 0.8rem; 
+      cursor: pointer; 
+      font-weight: 600;
+      transition: all 0.3s;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 44px;
+    }
+
+    .contact-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 15px rgba(0,255,204,0.7);
+    }
+
+    /* Loading Animation */
+    .loading {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(0, 255, 204, 0.3);
+      border-left: 4px solid var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: clamp(2rem, 6vw, 3rem);
+      color: var(--text-muted);
+    }
+
+    .empty-state i {
+      font-size: clamp(2rem, 8vw, 3rem);
+      margin-bottom: 1rem;
+      color: var(--border-color);
+    }
+
+    .empty-state h3 {
+      color: var(--text-light);
+      margin-bottom: 0.5rem;
+      font-size: clamp(1.2rem, 4vw, 1.5rem);
+    }
+
+    /* MODAL */
+    .modal {
+      position: fixed; 
+      inset: 0; 
+      background: rgba(0,0,0,0.8);
+      display: flex; 
+      justify-content: center; 
+      align-items: center;
+      opacity: 0; 
+      pointer-events: none; 
+      transition: opacity 0.3s ease;
+      z-index: 999;
+      backdrop-filter: blur(5px);
+      padding: 1rem;
+    }
+
+    .modal.active { 
+      opacity: 1; 
+      pointer-events: all; 
+    }
+
+    .modal-content {
+      background: rgba(20,20,25,0.95);
+      border-radius: 15px; 
+      padding: clamp(1.5rem, 4vw, 2rem); 
+      text-align: center;
+      box-shadow: 0 0 30px rgba(0,255,204,0.4); 
+      max-width: min(500px, 95vw);
+      width: 100%;
+    }
+
+    .modal-content h3 { 
+      color: var(--primary); 
+      margin-bottom: 1rem; 
+    }
+
+    .close-btn {
+      border: 1px solid var(--primary); 
+      background: transparent;
+      color: var(--primary); 
+      padding: clamp(0.5rem, 2vw, 0.6rem) clamp(1rem, 3vw, 1.5rem); 
+      border-radius: 20px;
+      cursor: pointer; 
+      transition: all 0.3s;
+      min-height: 44px;
+      margin-top: 1rem;
+    }
+
+    /* Footer */
+    footer {
+      background: rgba(15, 15, 20, 0.8);
+      padding: clamp(1.5rem, 4vw, 2rem);
+      text-align: center;
+      border-top: 1px solid var(--border-color);
+      margin-top: 3rem;
+    }
+
+    footer .socials {
+      margin-top: 1rem;
+      display: flex;
+      justify-content: center;
+      gap: clamp(1rem, 3vw, 1.5rem);
+    }
+
+    footer p {
+      color: var(--text-muted);
+    }
+
+    .social {
+      color: var(--text-muted);
+      font-size: clamp(1rem, 3vw, 1.2rem);
+      transition: all 0.3s;
+    }
+
+    .social:hover {
+      color: var(--primary);
+      transform: translateY(-3px);
+    }
+
+    /* Location Services */
+    .location-services {
+      margin: 1.5rem 0;
+      text-align: center;
+    }
+
+    .location-services h3 {
+      color: var(--primary);
+      margin-bottom: 1rem;
+    }
+
+    .nearby-listings {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .nearby-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(0,255,204,0.15);
+      border-radius: 15px;
+      padding: 1.2rem;
+      transition: all 0.3s ease;
+    }
+
+    .nearby-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .distance-badge {
+      display: inline-block;
+      background: var(--share-color);
+      color: white;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.3rem 0.8rem;
+      border-radius: 15px;
+      margin-bottom: 0.8rem;
+    }
+
+    /* Advanced Filters */
+    .advanced-filters {
+      display: none;
+      background: rgba(10, 15, 30, 0.8);
+      backdrop-filter: blur(15px);
+      padding: clamp(1rem, 3vw, 1.5rem);
+      border-radius: 20px;
+      border: 1px solid var(--border-color);
+      margin: 1rem auto;
+      max-width: min(1200px, 95vw);
+      box-shadow: var(--shadow);
+    }
+
+    .advanced-filters.active {
+      display: block;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .filter-group label {
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: var(--text-light);
+    }
+
+    .price-range {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .price-range input {
+      flex: 1;
+    }
+
+    .amenities-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .amenity-option {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Sort Options */
+    .sort-options {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 1rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .filters {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      header {
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+      
+      .brand {
+        order: 1;
+      }
+      
+      .mobile-toggle {
+        display: flex;
+        order: 2;
+        margin-left: auto;
+      }
+      
+      nav {
+        position: fixed;
+        top: 70px;
+        left: 0;
+        width: 100%;
+        background: rgba(10, 15, 25, 0.98);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border-color);
+        flex-direction: column;
+        padding: 1rem;
+        transform: translateY(-100%);
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+        z-index: 99;
+      }
+      
+      nav.active {
+        transform: translateY(0);
+        opacity: 1;
+        visibility: visible;
+      }
+      
+      nav .btn {
+        width: 100%;
+        justify-content: center;
+        margin: 0.25rem 0;
+      }
+      
+      .feed {
+        grid-template-columns: 1fr;
+      }
+      
+      .social-interactions {
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      
+      .mobile-overlay {
+        position: fixed;
+        top: 70px;
+        left: 0;
+        width: 100%;
+        height: calc(100% - 70px);
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 98;
+        display: none;
+      }
+      
+      .mobile-overlay.active {
+        display: block;
+      }
+      
+      .sort-options {
+        justify-content: center;
+      }
+      
+      .amenities-grid {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Mobile Overlay -->
+  <div class="mobile-overlay" id="mobileOverlay"></div>
+
+  <header>
+    <div class="brand">
+      <img src="images/logo.png" alt="StayNex Logo" class="staynex-logo">
+      <span class="name">StayNex</span>
+    </div>
+    
+    <!-- Mobile Toggle Button -->
+    <button class="mobile-toggle" id="mobileToggle">
+      <i class="fas fa-bars"></i>
+    </button>
+    
+    <nav id="mainNav">
+      <a href="index.html" class="btn ghost"><i class="fas fa-home"></i> Home</a>
+      <button class="btn facebook" onclick="location.href='publisher.html'"><i class="fas fa-user-tie"></i> Publisher Dashboard</button>
+      <button class="btn primary" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Find Your Perfect Space</h1>
+    <p>Browse through our curated listings of homes, hotels, offices, and more. Filter by location, category, or price to find exactly what you're looking for.</p>
+  </section>
+
+  <section class="filters">
+    <div class="filter-field">
+      <input type="text" id="searchKeyword" placeholder="Search by keyword..." />
+    </div>
+
+    <div class="filter-field">
+      <select id="filterCategory">
+        <option value="">All Categories</option>
+        <option value="home">Home</option>
+        <option value="hotel">Hotel</option>
+        <option value="room">Room</option>
+        <option value="apartment">Apartment</option>
+        <option value="villa">Villa</option>
+        <option value="office">Office</option>
+        <option value="land">Land</option>
+        <option value="shop">Shop</option>
+      </select>
+    </div>
+
+    <button class="btn primary" id="searchBtn"><i class="fas fa-filter"></i> Search</button>
+    <button class="btn location" id="nearMeBtn"><i class="fas fa-map-marker-alt"></i> Services Near Me</button>
+    <button class="btn ghost" id="advancedFiltersBtn"><i class="fas fa-sliders-h"></i> Advanced Filters</button>
+  </section>
+
+  <!-- Advanced Filters Section -->
+  <section class="advanced-filters" id="advancedFilters">
+    <h3 style="color: var(--primary); margin-bottom: 1rem;">Advanced Filters</h3>
+    
+    <div class="filter-row">
+      <div class="filter-group">
+        <label>Price Range (NPR)</label>
+        <div class="price-range">
+          <input type="number" id="minPrice" placeholder="Min" min="0">
+          <span>to</span>
+          <input type="number" id="maxPrice" placeholder="Max" min="0">
+        </div>
+      </div>
+      
+      <div class="filter-group">
+        <label>District</label>
+        <input type="text" id="filterDistrict" placeholder="Enter district">
+      </div>
+      
+      <div class="filter-group">
+        <label>Sort By</label>
+        <select id="sortBy">
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="price_low">Price: Low to High</option>
+          <option value="price_high">Price: High to Low</option>
+          <option value="popular">Most Popular</option>
+        </select>
+      </div>
+    </div>
+    
+    <div class="filter-group">
+      <label>Amenities</label>
+      <div class="amenities-grid">
+        <div class="amenity-option">
+          <input type="checkbox" id="filterWifi" value="WiFi">
+          <label for="filterWifi">WiFi</label>
+        </div>
+        <div class="amenity-option">
+          <input type="checkbox" id="filterParking" value="Parking">
+          <label for="filterParking">Parking</label>
+        </div>
+        <div class="amenity-option">
+          <input type="checkbox" id="filterAC" value="AC">
+          <label for="filterAC">AC</label>
+        </div>
+        <div class="amenity-option">
+          <input type="checkbox" id="filterKitchen" value="Kitchen">
+          <label for="filterKitchen">Kitchen</label>
+        </div>
+        <div class="amenity-option">
+          <input type="checkbox" id="filterPool" value="Pool">
+          <label for="filterPool">Pool</label>
+        </div>
+        <div class="amenity-option">
+          <input type="checkbox" id="filterGym" value="Gym">
+          <label for="filterGym">Gym</label>
+        </div>
+      </div>
+    </div>
+    
+    <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+      <button class="btn primary" id="applyFilters"><i class="fas fa-check"></i> Apply Filters</button>
+      <button class="btn ghost" id="resetFilters"><i class="fas fa-undo"></i> Reset Filters</button>
+    </div>
+  </section>
+
+  <main>
+    <div class="sort-options">
+      <span>Sort by:</span>
+      <select id="quickSort">
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+        <option value="price_low">Price: Low to High</option>
+        <option value="price_high">Price: High to Low</option>
+        <option value="popular">Most Popular</option>
+      </select>
+    </div>
+    
+    <h2 style="text-align:center; color:var(--primary); margin-bottom:2rem;">Available Listings</h2>
+    
+    <!-- Services Near Me Section -->
+    <div class="location-services" id="nearbyServices" style="display: none;">
+      <h3><i class="fas fa-map-marker-alt"></i> Services Near Your Location</h3>
+      <div class="nearby-listings" id="nearbyListings">
+        <!-- Nearby listings will be populated here -->
+      </div>
+    </div>
+    
+    <div class="feed" id="listingFeed">
+      <div class="loading">
+        <div class="spinner"></div>
+        <span>Loading listings...</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- CONTACT MODAL -->
+  <div class="modal" id="contactModal">
+    <div class="modal-content">
+      <h3><i class="fas fa-user-circle"></i> Contact Details</h3>
+      <p id="ownerName"></p>
+      <p id="ownerPhone"></p>
+      <p id="ownerEmail"></p>
+      <button class="close-btn" id="closeModal">Close</button>
+    </div>
+  </div>
+
+  <!-- SHARE MODAL -->
+  <div class="modal" id="shareModal">
+    <div class="modal-content">
+      <h3><i class="fas fa-share-alt"></i> Share This Listing</h3>
+      <p>Share this listing with others</p>
+      <div style="display: flex; gap: 1rem; justify-content: center; margin: 1.5rem 0;">
+        <button class="btn facebook" onclick="shareOnFacebook()">
+          <i class="fab fa-facebook"></i> Facebook
+        </button>
+        <button class="btn" style="background: #25D366; color: white;" onclick="shareOnWhatsApp()">
+          <i class="fab fa-whatsapp"></i> WhatsApp
+        </button>
+      </div>
+      <button class="close-btn" id="closeShareModal">Close</button>
+    </div>
+  </div>
+
+  <footer>
+    <p>Created by <span style="color:var(--primary);">StayNex</span> | © 2025 StayNex</p>
+    <div class="socials">
+      <a href="https://www.facebook.com/profile.php?id=61571883148558" class="social"><i class="fab fa-facebook-f"></i></a>
+      <a href="https://www.instagram.com/stay_nex/" class="social"><i class="fab fa-instagram"></i></a>
+      <a class="social" href="https://mail.google.com/mail/?view=cm&fs=1&to=staynex84@gmail.com" target="_blank">
+        <i class="fas fa-envelope"></i>
+      </a>
+    </div>
+  </footer>
+
+<script>
+  // ===== SUPABASE CONFIGURATION =====
+  const SUPABASE_URL = 'https://jtubmyxkafuslqrtkxcb.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp0dWJteXhrYWZ1c2xxcnRreGNiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA1MDYwODIsImV4cCI6MjA3NjA4MjA4Mn0.QuwPl7zliU_Kzi6V0OT6uBieWYT0QHDYzBShNWk8uys';
+
+  // Initialize Supabase client
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  // ===== ENHANCED FINDER FUNCTIONALITY =====
+  let currentUser = null;
+  let userLocation = null;
+  let allListings = [];
+  let filteredListings = [];
+
+  // Initialize app
+  async function initApp() {
+    console.log('🚀 Initializing StayNex Finder...');
+    
+    try {
+      // Simple authentication check
+      await checkAuth();
+      
+      // Initialize mobile navigation
+      initializeMobileNavigation();
+      
+      // Setup event listeners
+      setupEventListeners();
+      
+      // Load listings immediately
+      await loadListings();
+      
+      console.log('✅ App initialized successfully');
+    } catch (error) {
+      console.error('❌ App initialization failed:', error);
+      showError('Failed to initialize app. Please refresh the page.');
+    }
+  }
+
+  // Simple authentication
+  async function checkAuth() {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (session) {
+        currentUser = {
+          id: session.user.id,
+          email: session.user.email,
+          name: session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'User'
+        };
+        console.log('🔑 User authenticated:', currentUser.name);
+      } else {
+        currentUser = {
+          id: 'guest-user',
+          name: 'Guest User'
+        };
+        console.log('👤 Guest access enabled');
+      }
+    } catch (error) {
+      console.error('Auth error:', error);
+      currentUser = { id: 'guest-user', name: 'Guest User' };
+    }
+  }
+
+  // ENHANCED LISTINGS FETCH
+  async function getAllListings() {
+    try {
+      console.log('📡 Fetching listings from Supabase...');
+      
+      const { data, error } = await supabase
+        .from('listings')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('❌ Database error:', error);
+        throw new Error(error.message);
+      }
+
+      console.log(`✅ Successfully fetched ${data?.length || 0} listings`);
+      
+      // Validate and return data
+      return Array.isArray(data) ? data : [];
+      
+    } catch (error) {
+      console.error('❌ Failed to fetch listings:', error);
+      return [];
+    }
+  }
+
+  // ENHANCED LISTINGS DISPLAY
+  async function loadListings(filterCategory = "", keyword = "", advancedFilters = {}) {
+    const feed = document.getElementById('listingFeed');
+    if (!feed) {
+      console.error('Feed element not found');
+      return;
+    }
+
+    // Show loading
+    feed.innerHTML = `
+      <div class="loading">
+        <div class="spinner"></div>
+        <span>Loading listings...</span>
+      </div>
+    `;
+
+    try {
+      console.log('Loading listings with filters:', { filterCategory, keyword, advancedFilters });
+      
+      // Cache listings for better performance
+      if (allListings.length === 0) {
+        allListings = await getAllListings();
+      }
+      
+      if (!allListings || allListings.length === 0) {
+        showNoListings(feed, filterCategory, keyword);
+        return;
+      }
+
+      // Apply filters
+      filteredListings = allListings.filter(item => {
+        if (!item) return false;
+        
+        // Basic filters
+        const matchCategory = !filterCategory || 
+          (item.category && item.category.toLowerCase() === filterCategory.toLowerCase());
+        
+        const matchKeyword = !keyword ||
+          (item.title && item.title.toLowerCase().includes(keyword.toLowerCase())) ||
+          (item.address && item.address.toLowerCase().includes(keyword.toLowerCase())) ||
+          (item.district && item.district.toLowerCase().includes(keyword.toLowerCase())) ||
+          (item.description && item.description.toLowerCase().includes(keyword.toLowerCase()));
+        
+        // Advanced filters
+        const matchPrice = (!advancedFilters.minPrice || item.price >= advancedFilters.minPrice) &&
+                          (!advancedFilters.maxPrice || item.price <= advancedFilters.maxPrice);
+        
+        const matchDistrict = !advancedFilters.district ||
+          (item.district && item.district.toLowerCase().includes(advancedFilters.district.toLowerCase()));
+        
+        const matchAmenities = !advancedFilters.amenities || advancedFilters.amenities.length === 0 ||
+          (item.amenities && advancedFilters.amenities.every(amenity => 
+            item.amenities.toLowerCase().includes(amenity.toLowerCase())));
+        
+        return matchCategory && matchKeyword && matchPrice && matchDistrict && matchAmenities;
+      });
+
+      console.log(`Found ${filteredListings.length} listings after filtering`);
+
+      // Apply sorting
+      const sortBy = advancedFilters.sortBy || document.getElementById('quickSort')?.value || 'newest';
+      applySorting(filteredListings, sortBy);
+
+      if (filteredListings.length === 0) {
+        showNoListings(feed, filterCategory, keyword);
+        return;
+      }
+
+      // Get social stats for each listing
+      const listingsWithStats = await Promise.all(
+        filteredListings.map(async (listing) => {
+          const likes = await getLikesCount(listing.id);
+          const comments = await getCommentsCount(listing.id);
+          const shares = await getSharesCount(listing.id);
+          const followers = await getFollowersCount(listing.user_id);
+          const isLiked = await checkIfLiked(listing.id);
+          const isFollowing = await checkIfFollowing(listing.user_id);
+          const recentComments = await getRecentComments(listing.id);
+          return { 
+            ...listing, 
+            likes, 
+            comments, 
+            shares,
+            followers,
+            isLiked, 
+            isFollowing, 
+            recentComments 
+          };
+        })
+      );
+
+      displayListings(feed, listingsWithStats);
+      
+    } catch (error) {
+      console.error('Error in loadListings:', error);
+      showErrorState(feed);
+    }
+  }
+
+  // APPLY SORTING
+  function applySorting(listings, sortBy) {
+    switch(sortBy) {
+      case 'newest':
+        listings.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        break;
+      case 'oldest':
+        listings.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+        break;
+      case 'price_low':
+        listings.sort((a, b) => (a.price || 0) - (b.price || 0));
+        break;
+      case 'price_high':
+        listings.sort((a, b) => (b.price || 0) - (a.price || 0));
+        break;
+      case 'popular':
+        // Sort by combined engagement (likes + comments + shares)
+        listings.sort((a, b) => {
+          const aEngagement = (a.likes || 0) + (a.comments || 0) + (a.shares || 0);
+          const bEngagement = (b.likes || 0) + (b.comments || 0) + (b.shares || 0);
+          return bEngagement - aEngagement;
+        });
+        break;
+      default:
+        // Default to newest
+        listings.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    }
+  }
+
+  // SOCIAL FEATURES FUNCTIONS
+  async function getLikesCount(listingId) {
+    const { count, error } = await supabase
+      .from('listing_likes')
+      .select('*', { count: 'exact', head: true })
+      .eq('listing_id', listingId);
+
+    if (error) {
+      console.error('Error fetching likes:', error);
+      return 0;
+    }
+    return count || 0;
+  }
+
+  async function getCommentsCount(listingId) {
+    const { count, error } = await supabase
+      .from('listing_comments')
+      .select('*', { count: 'exact', head: true })
+      .eq('listing_id', listingId);
+
+    if (error) {
+      console.error('Error fetching comments:', error);
+      return 0;
+    }
+    return count || 0;
+  }
+
+  async function getSharesCount(listingId) {
+    const { count, error } = await supabase
+      .from('listing_shares')
+      .select('*', { count: 'exact', head: true })
+      .eq('listing_id', listingId);
+
+    if (error) {
+      console.error('Error fetching shares:', error);
+      return 0;
+    }
+    return count || 0;
+  }
+
+  async function getFollowersCount(userId) {
+    const { count, error } = await supabase
+      .from('user_followers')
+      .select('*', { count: 'exact', head: true })
+      .eq('publisher_id', userId);
+
+    if (error) {
+      console.error('Error fetching followers:', error);
+      return 0;
+    }
+    return count || 0;
+  }
+
+  async function checkIfLiked(listingId) {
+    if (!currentUser || currentUser.id === 'guest-user') return false;
+    
+    const { data, error } = await supabase
+      .from('listing_likes')
+      .select('id')
+      .eq('listing_id', listingId)
+      .eq('user_id', currentUser.id)
+      .single();
+
+    if (error && error.code !== 'PGRST116') {
+      console.error('Error checking like:', error);
+    }
+    return !!data;
+  }
+
+  async function checkIfFollowing(publisherId) {
+    if (!currentUser || currentUser.id === 'guest-user') return false;
+    
+    const { data, error } = await supabase
+      .from('user_followers')
+      .select('id')
+      .eq('publisher_id', publisherId)
+      .eq('follower_id', currentUser.id)
+      .single();
+
+    if (error && error.code !== 'PGRST116') {
+      console.error('Error checking follow:', error);
+    }
+    return !!data;
+  }
+
+  async function getRecentComments(listingId) {
+    const { data, error } = await supabase
+      .from('listing_comments')
+      .select('*')
+      .eq('listing_id', listingId)
+      .order('created_at', { ascending: false })
+      .limit(3);
+
+    if (error) {
+      console.error('Error fetching recent comments:', error);
+      return [];
+    }
+    return data || [];
+  }
+
+  async function toggleLike(listingId) {
+    if (!currentUser || currentUser.id === 'guest-user') {
+      alert('Please log in to like listings');
+      return;
+    }
+
+    try {
+      const isLiked = await checkIfLiked(listingId);
+      
+      if (isLiked) {
+        // Unlike
+        const { error } = await supabase
+          .from('listing_likes')
+          .delete()
+          .eq('listing_id', listingId)
+          .eq('user_id', currentUser.id);
+        
+        if (error) throw error;
+      } else {
+        // Like
+        const { error } = await supabase
+          .from('listing_likes')
+          .insert({
+            listing_id: listingId,
+            user_id: currentUser.id,
+            user_name: currentUser.name
+          });
+        
+        if (error) throw error;
+      }
+      
+      // Update the specific listing's like status without full reload
+      updateListingLikeStatus(listingId, !isLiked);
+      
+    } catch (error) {
+      console.error('Error toggling like:', error);
+      alert('Error updating like. Please try again.');
+    }
+  }
+
+  async function updateListingLikeStatus(listingId, isLiked) {
+    // Find the listing in our cached data
+    const listingIndex = filteredListings.findIndex(l => l.id === listingId);
+    if (listingIndex !== -1) {
+      // Update the like status
+      filteredListings[listingIndex].isLiked = isLiked;
+      filteredListings[listingIndex].likes += isLiked ? 1 : -1;
+      
+      // Update the UI for this specific listing
+      const likeBtn = document.querySelector(`[onclick="toggleLike('${listingId}')"]`);
+      const likeCount = document.querySelector(`#likes-${listingId}`);
+      
+      if (likeBtn) {
+        if (isLiked) {
+          likeBtn.classList.add('liked');
+          likeBtn.innerHTML = '<i class="fas fa-heart"></i><span>Liked</span>';
+        } else {
+          likeBtn.classList.remove('liked');
+          likeBtn.innerHTML = '<i class="fas fa-heart"></i><span>Like</span>';
+        }
+      }
+      
+      if (likeCount) {
+        likeCount.textContent = filteredListings[listingIndex].likes + ' Likes';
+      }
+    }
+  }
+
+  async function toggleFollow(publisherId) {
+    if (!currentUser || currentUser.id === 'guest-user') {
+      alert('Please log in to follow publishers');
+      return;
+    }
+
+    try {
+      const isFollowing = await checkIfFollowing(publisherId);
+      
+      if (isFollowing) {
+        // Unfollow
+        const { error } = await supabase
+          .from('user_followers')
+          .delete()
+          .eq('publisher_id', publisherId)
+          .eq('follower_id', currentUser.id);
+        
+        if (error) throw error;
+      } else {
+        // Follow
+        const { error } = await supabase
+          .from('user_followers')
+          .insert({
+            publisher_id: publisherId,
+            follower_id: currentUser.id,
+            follower_name: currentUser.name
+          });
+        
+        if (error) throw error;
+      }
+      
+      // Update UI without full reload
+      updateFollowStatus(publisherId, !isFollowing);
+      
+    } catch (error) {
+      console.error('Error toggling follow:', error);
+      alert('Error updating follow. Please try again.');
+    }
+  }
+
+  async function updateFollowStatus(publisherId, isFollowing) {
+    // Find listings by this publisher
+    const publisherListings = filteredListings.filter(l => l.user_id === publisherId);
+    
+    publisherListings.forEach(listing => {
+      listing.isFollowing = isFollowing;
+      listing.followers += isFollowing ? 1 : -1;
+      
+      // Update the UI for these listings
+      const followBtn = document.querySelector(`[onclick="toggleFollow('${publisherId}')"]`);
+      const followerCount = document.querySelector(`#followers-${listing.id}`);
+      
+      if (followBtn) {
+        if (isFollowing) {
+          followBtn.classList.add('followed');
+          followBtn.innerHTML = '<i class="fas fa-user-plus"></i><span>Following</span>';
+        } else {
+          followBtn.classList.remove('followed');
+          followBtn.innerHTML = '<i class="fas fa-user-plus"></i><span>Follow</span>';
+        }
+      }
+      
+      if (followerCount) {
+        followerCount.textContent = listing.followers + ' Followers';
+      }
+    });
+  }
+
+  async function shareListing(listingId) {
+    if (!currentUser || currentUser.id === 'guest-user') {
+      alert('Please log in to share listings');
+      return;
+    }
+
+    try {
+      // Record the share
+      const { error } = await supabase
+        .from('listing_shares')
+        .insert({
+          listing_id: listingId,
+          user_id: currentUser.id,
+          user_name: currentUser.name
+        });
+
+      if (error) throw error;
+
+      // Update share count without full reload
+      const listingIndex = filteredListings.findIndex(l => l.id === listingId);
+      if (listingIndex !== -1) {
+        filteredListings[listingIndex].shares += 1;
+        const shareCount = document.querySelector(`#shares-${listingId}`);
+        if (shareCount) {
+          shareCount.textContent = filteredListings[listingIndex].shares + ' Shares';
+        }
+      }
+
+      // Show share modal
+      showShareModal(listingId);
+      
+    } catch (error) {
+      console.error('Error sharing listing:', error);
+      alert('Error sharing listing. Please try again.');
+    }
+  }
+
+  async function addComment(listingId, commentText) {
+    if (!currentUser || currentUser.id === 'guest-user') {
+      alert('Please log in to comment');
+      return;
+    }
+
+    if (!commentText.trim()) {
+      alert('Please enter a comment');
+      return;
+    }
+
+    try {
+      const { error } = await supabase
+        .from('listing_comments')
+        .insert({
+          listing_id: listingId,
+          user_id: currentUser.id,
+          user_name: currentUser.name,
+          comment_text: commentText.trim()
+        });
+
+      if (error) throw error;
+
+      // Update comment count without full reload
+      const listingIndex = filteredListings.findIndex(l => l.id === listingId);
+      if (listingIndex !== -1) {
+        filteredListings[listingIndex].comments += 1;
+        const commentCount = document.querySelector(`#comments-${listingId}`);
+        if (commentCount) {
+          commentCount.textContent = filteredListings[listingIndex].comments + ' Comments';
+        }
+      }
+
+      // Clear input
+      document.querySelector(`#commentInput-${listingId}`).value = '';
+      
+      // Add the new comment to the UI immediately
+      addCommentToUI(listingId, {
+        user_name: currentUser.name,
+        comment_text: commentText.trim(),
+        created_at: new Date().toISOString()
+      });
+      
+    } catch (error) {
+      console.error('Error adding comment:', error);
+      alert('Error adding comment. Please try again.');
+    }
+  }
+
+  function addCommentToUI(listingId, comment) {
+    const commentsList = document.querySelector(`#comments-list-${listingId}`);
+    if (commentsList) {
+      const commentElement = document.createElement('div');
+      commentElement.className = 'comment';
+      commentElement.innerHTML = `
+        <div class="comment-header">
+          <span class="comment-author">${escapeHtml(comment.user_name)}</span>
+          <span class="comment-time">Just now</span>
+        </div>
+        <div class="comment-text">${escapeHtml(comment.comment_text)}</div>
+      `;
+      commentsList.prepend(commentElement);
+    }
+  }
+
+  function toggleComments(listingId) {
+    const commentsSection = document.getElementById(`comments-${listingId}`);
+    if (commentsSection) {
+      commentsSection.classList.toggle('expanded');
+    }
+  }
+
+  function formatTime(timestamp) {
+    const now = new Date();
+    const commentTime = new Date(timestamp);
+    const diffMs = now - commentTime;
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+    
+    if (diffMins < 1) return "Just now";
+    if (diffMins < 60) return `${diffMins}m ago`;
+    if (diffHours < 24) return `${diffHours}h ago`;
+    if (diffDays < 7) return `${diffDays}d ago`;
+    
+    return commentTime.toLocaleDateString();
+  }
+
+  // ENHANCED DISPLAY LISTINGS
+  function displayListings(feed, listings) {
+    console.log('🎨 Displaying listings:', listings.length);
+    
+    feed.innerHTML = listings.map(listing => {
+      // Safe data access with fallbacks
+      const title = listing.title || 'Untitled Service';
+      const category = listing.category || 'General';
+      const price = listing.price || 'N/A';
+      const address = listing.address || 'Address not specified';
+      const district = listing.district || 'Location not specified';
+      const description = listing.description || 'No description available.';
+      const amenities = listing.amenities || '';
+      const contact = listing.contact || 'Contact not available';
+      const email = listing.email || '';
+      
+      // Safe image URL
+      const imageUrl = listing.photo && listing.photo !== 'N/A' 
+        ? listing.photo 
+        : 'https://images.unsplash.com/photo-1560185127-6ed189bf02b6?auto=format&fit=crop&w=800&q=80';
+
+      return `
+        <div class="post-card">
+          <div class="post-header">
+            <div class="post-user">
+              <h4>${escapeHtml(title)}</h4>
+              <span class="category-tag">${escapeHtml(category)}</span>
+            </div>
+            <span class="price">NPR ${escapeHtml(price)}</span>
+          </div>
+
+          <img src="${imageUrl}" alt="${escapeHtml(title)}" class="post-image" 
+               onerror="this.src='https://images.unsplash.com/photo-1560185127-6ed189bf02b6?auto=format&fit=crop&w=800&q=80'">
+
+          <div class="post-content">
+            <p><i class="fas fa-map-marker-alt"></i> ${escapeHtml(address)}, ${escapeHtml(district)}</p>
+            <p class="desc">${escapeHtml(description)}</p>
+            ${amenities ? `<p><i class="fas fa-check"></i> ${escapeHtml(amenities)}</p>` : ''}
+            
+            <!-- Social Stats -->
+            <div class="social-stats">
+              <div class="social-stat likes" id="likes-${listing.id}">
+                <i class="fas fa-heart"></i>
+                <span>${listing.likes} Likes</span>
+              </div>
+              <div class="social-stat comments" id="comments-${listing.id}">
+                <i class="fas fa-comment"></i>
+                <span>${listing.comments} Comments</span>
+              </div>
+              <div class="social-stat shares" id="shares-${listing.id}">
+                <i class="fas fa-share"></i>
+                <span>${listing.shares} Shares</span>
+              </div>
+              <div class="social-stat followers" id="followers-${listing.id}">
+                <i class="fas fa-user-plus"></i>
+                <span>${listing.followers} Followers</span>
+              </div>
+            </div>
+            
+            <!-- Social Interactions -->
+            <div class="social-interactions">
+              <button class="interaction-btn ${listing.isLiked ? 'liked' : ''}" 
+                      onclick="toggleLike('${listing.id}')">
+                <i class="fas fa-heart"></i>
+                <span>${listing.isLiked ? 'Liked' : 'Like'}</span>
+              </button>
+              
+              <button class="interaction-btn comment" 
+                      onclick="toggleComments('${listing.id}')">
+                <i class="fas fa-comment"></i>
+                <span>Comment</span>
+              </button>
+              
+              <button class="interaction-btn ${listing.isFollowing ? 'followed' : ''}" 
+                      onclick="toggleFollow('${listing.user_id}')">
+                <i class="fas fa-user-plus"></i>
+                <span>${listing.isFollowing ? 'Following' : 'Follow'}</span>
+              </button>
+              
+              <button class="interaction-btn shared" 
+                      onclick="shareListing('${listing.id}')">
+                <i class="fas fa-share"></i>
+                <span>Share</span>
+              </button>
+            </div>
+            
+            <!-- Comments Section -->
+            <div class="comments-section" id="comments-${listing.id}">
+              ${listing.recentComments.length > 0 ? `
+                <div class="comments-list" id="comments-list-${listing.id}">
+                  ${listing.recentComments.map(comment => `
+                    <div class="comment">
+                      <div class="comment-header">
+                        <span class="comment-author">${escapeHtml(comment.user_name)}</span>
+                        <span class="comment-time">${formatTime(comment.created_at)}</span>
+                      </div>
+                      <div class="comment-text">${escapeHtml(comment.comment_text)}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : '<div class="comments-list" id="comments-list-' + listing.id + '"></div>'}
+              
+              <div class="add-comment">
+                <input type="text" 
+                       class="comment-input" 
+                       id="commentInput-${listing.id}"
+                       placeholder="Add a comment...">
+                <button class="comment-submit" 
+                        onclick="addComment('${listing.id}', document.getElementById('commentInput-${listing.id}').value)">
+                  Post
+                </button>
+              </div>
+            </div>
+            
+            <button class="contact-btn" onclick="showContactModal('${escapeHtml(title)}', '${escapeHtml(contact)}', '${escapeHtml(email)}')">
+              <i class="fas fa-phone-alt"></i> Contact Owner
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    console.log('✅ Listings displayed successfully');
+  }
+
+  // SERVICES NEAR ME FEATURE
+  async function findServicesNearMe() {
+    if (!navigator.geolocation) {
+      alert('Geolocation is not supported by your browser');
+      return;
+    }
+
+    const nearbyServices = document.getElementById('nearbyServices');
+    const nearbyListings = document.getElementById('nearbyListings');
+    
+    if (!nearbyServices || !nearbyListings) return;
+
+    // Show loading state
+    nearbyServices.style.display = 'block';
+    nearbyListings.innerHTML = `
+      <div class="loading">
+        <div class="spinner"></div>
+        <span>Finding services near you...</span>
+      </div>
+    `;
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        userLocation = {
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude
+        };
+        
+        console.log('📍 User location:', userLocation);
+        
+        try {
+          const listings = allListings.length > 0 ? allListings : await getAllListings();
+          
+          if (!listings || listings.length === 0) {
+            nearbyListings.innerHTML = `
+              <div class="empty-state">
+                <i class="fas fa-map-marker-alt"></i>
+                <h3>No Services Found</h3>
+                <p>No listings available in your area</p>
+              </div>
+            `;
+            return;
+          }
+
+          // Calculate distances and sort by proximity
+          const listingsWithDistance = listings.map(listing => {
+            // For demo purposes, generate random distances
+            // In a real app, you would calculate actual distances using coordinates
+            const distance = Math.floor(Math.random() * 20) + 1; // 1-20 km
+            return { ...listing, distance };
+          }).sort((a, b) => a.distance - b.distance);
+
+          // Display nearby listings
+          nearbyListings.innerHTML = listingsWithDistance.slice(0, 6).map(listing => `
+            <div class="nearby-card">
+              <div class="distance-badge">${listing.distance} km away</div>
+              <h4>${escapeHtml(listing.title)}</h4>
+              <p><i class="fas fa-tag"></i> ${escapeHtml(listing.category)}</p>
+              <p><i class="fas fa-map-marker-alt"></i> ${escapeHtml(listing.district)}</p>
+              <p class="price">NPR ${escapeHtml(listing.price)}</p>
+              <button class="btn primary" style="margin-top: 0.8rem; width: 100%;" 
+                      onclick="showContactModal('${escapeHtml(listing.title)}', '${escapeHtml(listing.contact)}', '${escapeHtml(listing.email || '')}')">
+                <i class="fas fa-phone-alt"></i> Contact
+              </button>
+            </div>
+          `).join('');
+          
+        } catch (error) {
+          console.error('Error finding nearby services:', error);
+          nearbyListings.innerHTML = `
+            <div class="empty-state">
+              <i class="fas fa-exclamation-triangle"></i>
+              <h3>Error Finding Services</h3>
+              <p>Please try again later</p>
+            </div>
+          `;
+        }
+      },
+      (error) => {
+        console.error('Geolocation error:', error);
+        nearbyListings.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h3>Location Access Denied</h3>
+            <p>Please enable location services to find nearby services</p>
+          </div>
+        `;
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 60000
+      }
+    );
+  }
+
+  // SHARE MODAL FUNCTIONS
+  function showShareModal(listingId) {
+    const shareModal = document.getElementById('shareModal');
+    if (shareModal) {
+      shareModal.classList.add('active');
+      // Store the listing ID for sharing
+      shareModal.dataset.listingId = listingId;
+    }
+  }
+
+  function shareOnFacebook() {
+    const listingId = document.getElementById('shareModal').dataset.listingId;
+    const url = encodeURIComponent(window.location.href);
+    const text = encodeURIComponent('Check out this amazing property on StayNex!');
+    window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${text}`, '_blank');
+  }
+
+  function shareOnWhatsApp() {
+    const listingId = document.getElementById('shareModal').dataset.listingId;
+    const text = encodeURIComponent('Check out this amazing property on StayNex! ' + window.location.href);
+    window.open(`https://wa.me/?text=${text}`, '_blank');
+  }
+
+  // ADVANCED FILTERS
+  function setupAdvancedFilters() {
+    const advancedFiltersBtn = document.getElementById('advancedFiltersBtn');
+    const advancedFilters = document.getElementById('advancedFilters');
+    const applyFiltersBtn = document.getElementById('applyFilters');
+    const resetFiltersBtn = document.getElementById('resetFilters');
+    
+    if (advancedFiltersBtn && advancedFilters) {
+      advancedFiltersBtn.addEventListener('click', () => {
+        advancedFilters.classList.toggle('active');
+      });
+    }
+    
+    if (applyFiltersBtn) {
+      applyFiltersBtn.addEventListener('click', applyAdvancedFilters);
+    }
+    
+    if (resetFiltersBtn) {
+      resetFiltersBtn.addEventListener('click', resetAdvancedFilters);
+    }
+  }
+  
+  function applyAdvancedFilters() {
+    const minPrice = document.getElementById('minPrice')?.value;
+    const maxPrice = document.getElementById('maxPrice')?.value;
+    const district = document.getElementById('filterDistrict')?.value;
+    const sortBy = document.getElementById('sortBy')?.value;
+    
+    // Get selected amenities
+    const amenities = [];
+    const amenityCheckboxes = document.querySelectorAll('.amenities-grid input[type="checkbox"]:checked');
+    amenityCheckboxes.forEach(checkbox => {
+      amenities.push(checkbox.value);
+    });
+    
+    const advancedFilters = {
+      minPrice: minPrice ? parseInt(minPrice) : null,
+      maxPrice: maxPrice ? parseInt(maxPrice) : null,
+      district: district || '',
+      amenities: amenities,
+      sortBy: sortBy || 'newest'
+    };
+    
+    const category = document.getElementById('filterCategory').value;
+    const keyword = document.getElementById('searchKeyword').value;
+    
+    loadListings(category, keyword, advancedFilters);
+    
+    // Close advanced filters on mobile
+    if (window.innerWidth <= 768) {
+      document.getElementById('advancedFilters').classList.remove('active');
+    }
+  }
+  
+  function resetAdvancedFilters() {
+    document.getElementById('minPrice').value = '';
+    document.getElementById('maxPrice').value = '';
+    document.getElementById('filterDistrict').value = '';
+    document.getElementById('sortBy').value = 'newest';
+    
+    // Uncheck all amenities
+    document.querySelectorAll('.amenities-grid input[type="checkbox"]').forEach(checkbox => {
+      checkbox.checked = false;
+    });
+    
+    const category = document.getElementById('filterCategory').value;
+    const keyword = document.getElementById('searchKeyword').value;
+    
+    loadListings(category, keyword, {});
+  }
+
+  // SIMPLE ERROR STATES
+  function showNoListings(feed, filterCategory, keyword) {
+    feed.innerHTML = `
+      <div class="empty-state">
+        <i class="fas fa-search"></i>
+        <h3>No Listings Found</h3>
+        <p>${filterCategory || keyword ? 'Try adjusting your search criteria' : 'No properties listed yet'}</p>
+        ${!filterCategory && !keyword ? `
+          <button class="btn primary" onclick="location.href='publisher.html'" style="margin-top: 1rem;">
+            <i class="fas fa-plus"></i> Add First Listing
+          </button>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  function showErrorState(feed) {
+    feed.innerHTML = `
+      <div class="empty-state">
+        <i class="fas fa-exclamation-triangle"></i>
+        <h3>Error Loading Listings</h3>
+        <p>Please try again later</p>
+        <button class="btn primary" onclick="loadListings()" style="margin-top: 1rem;">
+          <i class="fas fa-redo"></i> Try Again
+        </button>
+      </div>
+    `;
+  }
+
+  function showError(message) {
+    console.error('💥 Error:', message);
+  }
+
+  // SECURITY: Escape HTML to prevent XSS
+  function escapeHtml(unsafe) {
+    if (!unsafe) return '';
+    return unsafe
+      .toString()
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  // CONTACT MODAL
+  function showContactModal(title, contact, email) {
+    const modal = document.getElementById('contactModal');
+    const ownerName = document.getElementById('ownerName');
+    const ownerPhone = document.getElementById('ownerPhone');
+    const ownerEmail = document.getElementById('ownerEmail');
+    
+    if (modal && ownerName && ownerPhone && ownerEmail) {
+      ownerName.textContent = `👤 ${title}`;
+      ownerPhone.textContent = `📞 ${contact}`;
+      ownerEmail.textContent = email ? `✉️ ${email}` : '';
+      modal.classList.add('active');
+    }
+  }
+
+  // ===== MOBILE NAVIGATION =====
+  function initializeMobileNavigation() {
+    const mobileToggle = document.getElementById('mobileToggle');
+    const mainNav = document.getElementById('mainNav');
+    const mobileOverlay = document.getElementById('mobileOverlay');
+
+    if (!mobileToggle || !mainNav || !mobileOverlay) return;
+
+    function toggleMobileMenu() {
+      const isActive = mainNav.classList.contains('active');
+      if (isActive) {
+        closeMobileMenu();
+      } else {
+        openMobileMenu();
+      }
+    }
+
+    function openMobileMenu() {
+      mainNav.classList.add('active');
+      mobileOverlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      mobileToggle.querySelector('i').className = 'fas fa-times';
+    }
+
+    function closeMobileMenu() {
+      mainNav.classList.remove('active');
+      mobileOverlay.classList.remove('active');
+      document.body.style.overflow = '';
+      mobileToggle.querySelector('i').className = 'fas fa-bars';
+    }
+
+    mobileToggle.addEventListener('click', toggleMobileMenu);
+    mobileOverlay.addEventListener('click', closeMobileMenu);
+
+    // Close menu when clicking on nav links
+    const navLinks = mainNav.querySelectorAll('a, button');
+    navLinks.forEach(link => {
+      link.addEventListener('click', closeMobileMenu);
+    });
+
+    // Close menu on window resize
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768 && mainNav.classList.contains('active')) {
+        closeMobileMenu();
+      }
+    });
+  }
+
+  // ===== EVENT LISTENERS =====
+  function setupEventListeners() {
+    // Close modals
+    setupModalListeners();
+    
+    // Search functionality
+    setupSearchListeners();
+    
+    // Services Near Me
+    setupLocationListeners();
+    
+    // Advanced Filters
+    setupAdvancedFilters();
+    
+    // Quick Sort
+    setupQuickSort();
+  }
+
+  function setupModalListeners() {
+    const contactModal = document.getElementById('contactModal');
+    const closeModal = document.getElementById('closeModal');
+    const shareModal = document.getElementById('shareModal');
+    const closeShareModal = document.getElementById('closeShareModal');
+    
+    if (closeModal && contactModal) {
+      closeModal.addEventListener('click', () => contactModal.classList.remove('active'));
+      contactModal.addEventListener('click', (e) => { 
+        if (e.target === contactModal) contactModal.classList.remove('active'); 
+      });
+    }
+    
+    if (closeShareModal && shareModal) {
+      closeShareModal.addEventListener('click', () => shareModal.classList.remove('active'));
+      shareModal.addEventListener('click', (e) => { 
+        if (e.target === shareModal) shareModal.classList.remove('active'); 
+      });
+    }
+  }
+
+  function setupSearchListeners() {
+    const searchBtn = document.getElementById('searchBtn');
+    const searchKeyword = document.getElementById('searchKeyword');
+    const filterCategory = document.getElementById('filterCategory');
+    
+    if (searchBtn) {
+      searchBtn.addEventListener('click', () => {
+        const cat = filterCategory ? filterCategory.value : "";
+        const key = searchKeyword ? searchKeyword.value : "";
+        loadListings(cat, key);
+      });
+    }
+
+    if (searchKeyword) {
+      searchKeyword.addEventListener('keyup', (e) => {
+        if (e.key === 'Enter') {
+          const cat = filterCategory ? filterCategory.value : "";
+          const key = searchKeyword.value;
+          loadListings(cat, key);
+        }
+      });
+    }
+    
+    if (filterCategory) {
+      filterCategory.addEventListener('change', () => {
+        const cat = filterCategory.value;
+        const key = searchKeyword ? searchKeyword.value : "";
+        loadListings(cat, key);
+      });
+    }
+  }
+
+  function setupLocationListeners() {
+    const nearMeBtn = document.getElementById('nearMeBtn');
+    if (nearMeBtn) {
+      nearMeBtn.addEventListener('click', findServicesNearMe);
+    }
+  }
+  
+  function setupQuickSort() {
+    const quickSort = document.getElementById('quickSort');
+    if (quickSort) {
+      quickSort.addEventListener('change', () => {
+        const sortBy = quickSort.value;
+        applySorting(filteredListings, sortBy);
+        
+        // Update the UI with sorted listings
+        const feed = document.getElementById('listingFeed');
+        if (feed && filteredListings.length > 0) {
+          displayListings(feed, filteredListings);
+        }
+      });
+    }
+  }
+
+  // ===== LOGOUT =====
+  function logout() {
+    localStorage.removeItem("userRole");
+    localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("canAccessFinder");
+    supabase.auth.signOut();
+    window.location.href = "index.html";
+  }
+
+  // Make social functions globally available
+  window.toggleLike = toggleLike;
+  window.toggleFollow = toggleFollow;
+  window.shareListing = shareListing;
+  window.addComment = addComment;
+  window.toggleComments = toggleComments;
+  window.findServicesNearMe = findServicesNearMe;
+  window.shareOnFacebook = shareOnFacebook;
+  window.shareOnWhatsApp = shareOnWhatsApp;
+  window.showContactModal = showContactModal;
+
+  // ===== INITIALIZE APP =====
+  document.addEventListener('DOMContentLoaded', function() {
+    console.log('📄 DOM loaded - starting app...');
+    initApp();
+  });
+
+  // Make functions globally available
+  window.loadListings = loadListings;
+  window.logout = logout;
+</script>
+</body>
+</html>

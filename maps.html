@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Location Picker</title>
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+
+  <style>
+    body {
+      font-family: "Inter", sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      padding: 30px;
+    }
+
+    .location-box {
+      background-color: #1e293b;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      width: 100%;
+      max-width: 850px;
+    }
+
+    h2 {
+      color: #38bdf8;
+      margin-bottom: 10px;
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .search-bar input {
+      flex: 1;
+      padding: 10px 14px;
+      background: #334155;
+      border: none;
+      border-radius: 10px;
+      color: #f1f5f9;
+      font-size: 1rem;
+    }
+
+    .search-bar button {
+      background: #38bdf8;
+      border: none;
+      color: #0f172a;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      padding: 10px 16px;
+    }
+
+    .search-bar button:hover {
+      background: #67e8f9;
+    }
+
+    #map {
+      height: 400px;
+      width: 100%;
+      border-radius: 12px;
+      margin-top: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #475569;
+    }
+
+    .result-input input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      background: #334155;
+      border: none;
+      color: #f1f5f9;
+    }
+  </style>
+</head>
+<body>
+  <div class="location-box">
+    <h2>Choose Your Exact Location</h2>
+
+    <div class="search-bar">
+      <input id="searchInput" type="text" placeholder="🔍 Search address, landmark, or city" />
+      <button id="searchBtn">Search</button>
+    </div>
+
+    <div id="map"></div>
+
+    <div class="result-input">
+      <label>Full Address</label>
+      <input id="address" name="address" placeholder="Click on map or search above..." readonly />
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    const map = L.map("map").setView([20.5937, 78.9629], 5);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors",
+    }).addTo(map);
+
+    let marker;
+
+    async function fetchJSON(url) {
+      try {
+        const response = await fetch(url, {
+          headers: { "User-Agent": "location-picker-demo" },
+        });
+        if (!response.ok) throw new Error("Network error");
+        return await response.json();
+      } catch (err) {
+        console.warn("Fetch failed, using proxy fallback...");
+        // fallback proxy for local testing (CORS workaround)
+        const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+        const proxied = await fetch(proxyUrl);
+        const data = await proxied.json();
+        return JSON.parse(data.contents);
+      }
+    }
+
+    async function setMarkerAndAddress(lat, lon) {
+      if (marker) marker.setLatLng([lat, lon]);
+      else marker = L.marker([lat, lon]).addTo(map);
+
+      const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`;
+      const data = await fetchJSON(url);
+      document.getElementById("address").value = data.display_name || "Address not found";
+    }
+
+    // Click map to select location
+    map.on("click", async (e) => {
+      const { lat, lng } = e.latlng;
+      setMarkerAndAddress(lat, lng);
+    });
+
+    // Search button handler
+    document.getElementById("searchBtn").addEventListener("click", async () => {
+      const query = document.getElementById("searchInput").value.trim();
+      if (!query) return alert("Please enter a location");
+
+      const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(query)}&limit=1`;
+      const results = await fetchJSON(url);
+
+      if (results.length > 0) {
+        const { lat, lon, display_name } = results[0];
+        map.setView([lat, lon], 15);
+        setMarkerAndAddress(lat, lon);
+        document.getElementById("address").value = display_name;
+      } else {
+        alert("Location not found. Try another search.");
+      }
+    });
+
+    // Auto-detect user's location
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition((pos) => {
+        const { latitude, longitude } = pos.coords;
+        map.setView([latitude, longitude], 14);
+        setMarkerAndAddress(latitude, longitude);
+      });
+    }
+  </script>
+</body>
+</html>
